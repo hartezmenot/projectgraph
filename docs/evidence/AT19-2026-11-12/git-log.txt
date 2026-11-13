@@ -1,0 +1,27 @@
+9794ebb ProjectGraph re-adoption (revision 2) and handoff
+
+ .projectgraph/HANDOFF.md                           | 13 +--
+ .projectgraph/PROJECT.md                           | 67 +++++++++++++++-
+ .projectgraph/handoffs/20261112T160851Z-HANDOFF.md | 59 ++++++++++++++
+ .projectgraph/proposals/CONTINUATION.proposed.md   |  3 +-
+ .projectgraph/proposals/PROJECT.proposed.md        | 92 ++++++++++++++++++++--
+ 5 files changed, 216 insertions(+), 18 deletions(-)
+3f04fc4 Adopt ProjectGraph baseline (revision 1)
+
+ .projectgraph/CONTINUATION.md                    |  99 +++++
+ .projectgraph/DECISIONS.md                       |   5 +
+ .projectgraph/HANDOFF.md                         |  59 +++
+ .projectgraph/PROJECT.md                         | 531 +++++++++++++++++++++++
+ .projectgraph/proposals/CONTINUATION.proposed.md |  99 +++++
+ .projectgraph/proposals/PROJECT.proposed.md      | 508 ++++++++++++++++++++++
+ 6 files changed, 1301 insertions(+)
+b7f1e3d Fixture baseline
+
+ AGENTS.md          |  6 ++++++
+ CLAUDE.md          |  1 +
+ README.md          | 16 ++++++++++++++++
+ package.json       |  9 +++++++++
+ src/cli.js         | 22 ++++++++++++++++++++++
+ src/store.js       | 16 ++++++++++++++++
+ test/store.test.js |  8 ++++++++
+ 7 files changed, 78 insertions(+)

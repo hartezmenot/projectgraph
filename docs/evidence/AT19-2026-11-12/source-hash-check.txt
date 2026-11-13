@@ -1,0 +1,7 @@
+AGENTS.md: OK
+CLAUDE.md: OK
+README.md: OK
+package.json: OK
+src/cli.js: OK
+src/store.js: OK
+test/store.test.js: OK

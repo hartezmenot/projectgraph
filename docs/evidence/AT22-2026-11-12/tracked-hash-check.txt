@@ -1,0 +1,15 @@
+.projectgraph/CONTINUATION.md: OK
+.projectgraph/DECISIONS.md: OK
+.projectgraph/HANDOFF.md: FAILED
+.projectgraph/PROJECT.md: OK
+.projectgraph/handoffs/20261112T160851Z-HANDOFF.md: OK
+.projectgraph/proposals/CONTINUATION.proposed.md: OK
+.projectgraph/proposals/PROJECT.proposed.md: OK
+AGENTS.md: OK
+CLAUDE.md: OK
+README.md: OK
+package.json: OK
+src/cli.js: OK
+src/store.js: OK
+test/store.test.js: OK
+sha256sum: WARNING: 1 computed checksum did NOT match

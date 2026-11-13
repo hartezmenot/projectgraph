@@ -1,0 +1,16 @@
+header: Notes CLI rev 2 · sourceRef b7f1e3d9e04e9155ba6ba136c4c5fe1a3107aadc Matches imported file
+footer: Leaves 10 (ungrouped 0) Approved 4 · verified 0 Proposed 6 · deferred 0 ✓ Verified — human reviewed 0 ✕ Failed 0 ⛔ Blocked 3 ⚑ Needs review 0 ▶ In progress 0 ○ 
+Commands commands | group | — | ⛔ Blocked 0/3
+Storage storage | group | — | ○ Planned 0/1
+Quality quality | group | — | ⚑ Needs review 0/0
+Add a note notes-add | feature | approved | ⛔ Blocked
+List notes notes-list | feature | approved | ⛔ Blocked
+Delete a note notes-delete | feature | approved | ⛔ Blocked
+Export notes to Markdown notes-export | feature | proposed | ◇ Proposed
+Search notes notes-search | feature | proposed | ◇ Proposed
+JSON file store json-store | feature | approved | ○ Planned
+Confirm before deleting delete-confirmation | task | proposed | ◇ Proposed
+Complete the usage message usage-message | task | proposed | ◇ Proposed
+Behavioral tests for the store store-tests | task | proposed | ◇ Proposed
+Validate the delete argument delete-input-validation | task | proposed | ◇ Proposed
+problems: []

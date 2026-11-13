@@ -1,0 +1,9 @@
+{
+  "name": "notes-cli-fixture",
+  "version": "0.3.0",
+  "private": true,
+  "bin": { "notes": "src/cli.js" },
+  "scripts": {
+    "test": "node --test test/"
+  }
+}

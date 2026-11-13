@@ -1,0 +1,17 @@
+node_modules/
+dist/
+release/
+coverage/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+
+# Retained original specification pack (superseded by this root; kept for history, never committed)
+/projectgraph-v0.1-spec-pack/
+# Local tool index data (unrelated to ProjectGraph)
+/.lain/

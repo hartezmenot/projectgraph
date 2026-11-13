@@ -1,0 +1,22 @@
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+const require = createRequire('<repo>/package.json');
+const { chromium } = require('@playwright/test');
+const [file] = process.argv.slice(2);
+const browser = await chromium.launch({ channel: 'msedge' });
+const ctx = await browser.newContext(); // fresh profile: no storage from any earlier session
+await ctx.setOffline(true);
+const page = await ctx.newPage();
+const bad = [];
+page.on('request', (r) => { if (!/^(file|data|blob):/.test(r.url())) bad.push(r.url()); });
+page.on('pageerror', (e) => bad.push(String(e)));
+await page.goto(pathToFileURL('<repo>/dist/projectgraph.html').href);
+await page.getByTestId('import-input').setInputFiles(file);
+await page.getByTestId('doc-state').filter({ hasText: 'Matches imported file' }).waitFor();
+console.log('header:', (await page.locator('.topbar .proj').innerText()).replace(/\s+/g, ' '));
+console.log('footer:', (await page.locator('footer.footer').innerText()).replace(/\s+/g, ' ').slice(0, 160));
+await page.getByRole('button', { name: 'Show list' }).click();
+const rows = await page.getByRole('table', { name: 'Nodes' }).locator('tbody tr').evaluateAll((trs) => trs.map((tr) => [...tr.cells].slice(0, 4).map((c) => c.innerText.trim().replace(/\s+/g, ' ')).join(' | ')));
+console.log(rows.join('\n'));
+console.log('problems:', JSON.stringify(bad));
+await browser.close();

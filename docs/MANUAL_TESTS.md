@@ -1,0 +1,47 @@
+# Manual tests that need a person or another machine
+
+Automated results are in `docs/TEST_REPORT-*.md`. The procedures below cannot be performed by the implementation agent: they need a physical action, a human judgement, or hardware that was not available. Record results in the tables (Pass / Fail / Not run), with date, tester and the `projectgraph.html` SHA-256 you used. Leave rows "Not run" until they are really performed.
+
+Use the RC1 file: `projectgraph.html` from `release/ProjectGraph-v0.1.0-rc.1.zip` (or build it: `npm ci && npm run check && npm run release`). Its SHA-256 is listed in `docs/RC1_VERIFICATION.md` and in the zip's `SHA256SUMS.txt`; check it with `certutil -hashfile projectgraph.html SHA256` (Windows) or `shasum -a 256 projectgraph.html` (macOS/Linux) and record it.
+
+These checks must be done by a real person on real hardware. They must not be simulated, and in M2 the approval decision must be the reviewer's own.
+
+## M1 — Physical network disconnection (Windows + Edge)
+
+The automated suite uses Playwright's emulated offline mode plus the app's `connect-src 'none'` policy. This test removes the network for real.
+
+1. Copy the RC1 `projectgraph.html` to a folder whose path contains a space and a non-ASCII character, e.g. `Desktop\PG test ü\`.
+2. Turn off Wi-Fi and unplug Ethernet (or enable Airplane mode). Confirm a website no longer loads in Edge.
+3. Double-click `projectgraph.html` (it opens via `file://`). Open DevTools → Network and Console before continuing.
+4. Click **Create project**, name it, add a group and a feature, connect them (Inspector → Add relation), drag one node, **Review changes** → Apply with your name and a reason, **Download PROJECT.md**.
+5. Close Edge completely, reopen the file (still offline), **Import/reload** the downloaded PROJECT.md. Both nodes, the relation and the moved position must be back.
+6. Pass if: every step works, the Network tab lists only `file:`/`data:`/`blob:` entries, and the Console shows no errors.
+
+| Date | Tester | OS / Edge version | HTML SHA-256 | Result | Notes |
+|---|---|---|---|---|---|
+| | | | | Not run | |
+
+## M2 — Human review of an agent adoption proposal (AT19/AT21 human step)
+
+In the 2026-11-12 run the reviewer was a script. This step needs a real person.
+
+Material: `docs/evidence/AT19-2026-11-12/initial-adoption/PROJECT.proposed.md` and `CONTINUATION.proposed.md` (written by the agent from the fixture in `tests/fixtures/adoption-repo/`; read its `README.md`, `src/cli.js`, `src/store.js` to judge the claims).
+
+1. Open `projectgraph.html`, choose **Review proposal…**, select the PROJECT.proposed.md above.
+2. For each item decide whether the claim is supported by the fixture source. Check in particular: `notes-export` is marked missing/absent; `notes-search` is undocumented but present; no node shows Verified; the flagged sourceRef item.
+3. Add the items you accept, approve the scope you would approve, Review & Apply with your name, Download PROJECT.md.
+4. Read CONTINUATION.proposed.md: is every statement labelled, is anything overstated?
+5. Record: items accepted / rejected and why, any claim you found wrong or overstated, any UI step that was confusing.
+
+| Date | Reviewer | Items accepted / total | Wrong or overstated claims | UI problems | Result |
+|---|---|---|---|---|---|
+| | | | | | Not run |
+
+## M3 — Native platform smoke (AT16)
+
+Repeat M1 steps 3–5 (network may stay on) on each platform with the same HTML file. Playwright WebKit is not Safari and does not count.
+
+| OS and version | Browser and version | Offline launch | Create/edit/apply/export | Fresh reimport | Result |
+|---|---|---|---|---|---|
+| macOS | Safari | Not run | Not run | Not run | Not run |
+| Linux (distribution) | Firefox | Not run | Not run | Not run | Not run |

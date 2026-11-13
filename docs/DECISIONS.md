@@ -1,0 +1,44 @@
+# Architecture and product decisions
+
+Status: baseline decisions for this specification, subject to later explicit owner changes. “Accepted” means selected here for implementation within the user's request; it is not a claim that the user separately reviewed every technical choice.
+
+| ID | Decision | Reason and consequence |
+|---|---|---|
+| ADR-001 | Accepted: manual-first v0.1 | The latest request makes Markdown and a functioning graph the priority. Integration work is deferred. |
+| ADR-002 | Accepted: static browser application, one HTML distribution | One portable artifact avoids a mandatory runtime service. Requires early offline/file testing; a normal dev build is insufficient proof. |
+| ADR-003 | Accepted: one authoritative PROJECT.md with marked JSON | Keeps graph, evidence, and revisions portable in one file; JSON avoids YAML coercion and ambiguous loose prose parsing. Human narrative remains Markdown. Tradeoff: verbose structured block, not per-node files. |
+| ADR-004 | Accepted: manual file import/download, no autosave dependency | Works without privileged browser filesystem APIs. Users must retain downloaded files and reimport external edits. |
+| ADR-005 | Accepted: React/TypeScript/React Flow, isolated domain layer | Reuse graph interaction behavior while keeping the file format independent of UI library internals. Compatible package versions must be pinned during implementation. |
+| ADR-006 | Accepted: drafts and one reviewed apply transaction | Makes scope and criteria changes visible and prevents silent in-app mutation. Imported external snapshots have a separate reviewed replacement path. |
+| ADR-007 | Accepted: scope, workflow and verification are separate | A proposed idea is not approved work, and a coding agent's completion claim is not verification. |
+| ADR-008 | Accepted: verification is evidence-linked human review | v0.1 cannot execute tests. It checks structural eligibility and displays recorded human review honestly. No cryptographic identity guarantee. |
+| ADR-009 | Accepted: node contentVersion plus project sourceRef | Definition/source changes make evidence stale. Updating sourceRef is manual; whole-project invalidation is conservative but simple. |
+| ADR-010 | Accepted: single writer and no automatic merge | Scope control remains understandable. Git and explicit review help humans compare edits; concurrent coordination is deferred. |
+| ADR-011 | Accepted: group coverage is derived | A Settings box cannot hide missing declared children. No parent completion toggle. Proposed children remain visible. |
+| ADR-012 | Accepted: no required Git automation | Memory is useful without a Git account. GitHub is distribution and optional history, not a runtime dependency. |
+| ADR-013 | Accepted: documentation skill is portable guidance | A SKILL.md does not promise automatic discovery, launching, or tool integration in every harness. Manual reading is always supported. |
+| ADR-014 | Deferred: automatic per-node Markdown files or graph.json cache | Would create additional synchronization/transaction work. Revisit only with an explicit migration design. |
+| ADR-015 | Owner decision at release: license and GitHub ownership | No account, repository URL, copyright holder, or license grant is invented by this pack. Finish the technical candidate before seeking that publication decision. |
+
+## Supervisor decision of 2026-11-12: Skill + Offline HTML Application
+
+Source: owner/supervisor message "SUPERVISOR DECISION — APPROVED" (2026-11-12), reconciling START_HERE.md with START_HERE2.md. Approval status: approved by the owner. Recorded verbatim in substance, not quoted; see [RECONCILIATION.md](RECONCILIATION.md).
+
+| ID | Decision | Reason and consequence |
+|---|---|---|
+| ADR-016 | Accepted: optional discovery fields in schema 1 (contract edition 1.1) | Adds `implementation`, `discovery`, `confidence`, `inferenceEvidence`, `sourceReferences`, `lastReviewedAt` as optional node fields. Supersedes the edition-1.0 sentence "adding fields requires a future schema version" for these fields only. Every edition-1.0 file stays valid and round-trips byte-identically in its managed block. Implementation state is separate from workflow and from derived verification; no field can express "verified". |
+| ADR-017 | Accepted: four-file Markdown contract | PROJECT.md (authoritative graph), CONTINUATION.md (existing-project findings and continuation rules), HANDOFF.md (latest activity), DECISIONS.md (append-only approved decisions). No competing graph file. Earlier HANDOFF copies are archived to `handoffs/`, never overwritten. |
+| ADR-018 | Accepted: proposal review instead of silent re-adoption | Agents write `proposals/PROJECT.proposed.md`. The editor shows item-level differences and conflicts; the human selects items into a draft, then applies. This is selective acceptance of one proposal into a draft, not an automatic merge of concurrent writers; ADR-010 still holds for whole-snapshot reimport. |
+| ADR-019 | Accepted: adoption through the skill and the user's existing agent | Initialize / Adopt / Continue are skill workflows executed by whichever coding agent the user already uses. No ProjectGraph CLI, server, or runtime Node requirement. Supersedes START_HERE2's `projectgraph adopt` command wording. Repository scanning is read-only and never runs untrusted project scripts for discovery. |
+| ADR-020 | Accepted: stable node IDs are identity | File paths and titles assist duplicate detection only. Re-adoption reuses existing IDs and flags possible duplicates for the human. |
+| ADR-021 | Accepted: supervisor priority order | 1 parsing/validation, 2 offline rendering, 3 manual editing, 4 import/diff/approval/export, 5 skill adoption, 6 continuation/handoff generation, 7 cross-platform and acceptance tests. Animation and advanced AI integration stay deferred. |
+| ADR-022 | Accepted: architecture locked for v0.1 | One offline `projectgraph.html` built with React + TypeScript + React Flow + Vite; works through `file://` on Windows, macOS, Linux; no backend/server/CLI/database/OAuth/live AI. Node.js is a build/test tool only. Further architectural questions are raised only for genuine blocking contradictions. |
+| ADR-023 | Accepted (Supervisor Directive 003, 2026-11-12): duplicate detection uses feature identity, not shared files | Refines ADR-020. A proposed new node is a "possible duplicate" (conflict, pre-deselected) only on feature-identity evidence against a node of the same class (group vs. leaf): same normalized title; nearly identical title (token similarity ≥ 0.8 after stop-word removal and light stemming); similar title (≥ 0.5) together with a shared `sourcePaths` file; or an identical non-empty set of acceptance criteria. A shared implementing file alone is shown as "Shares source files with … (possible relationship, not a conflict)"; `sourceReferences` are not compared. Approved-node protections are unchanged. A narrative difference consisting only of CRLF/LF line endings is not offered as a replacement. Tests: `tests/unit/proposal.test.ts`. |
+| ADR-024 | Accepted (Supervisor Directive 003): MIT license, embedded third-party notices | ProjectGraph is MIT licensed, provisional holder "2026 ProjectGraph contributors" (to be confirmed by the owner before public release). `THIRD_PARTY_NOTICES.md` is generated by `npm run notices` from the packages actually present in the production bundle; the build fails if a bundled package is missing from it, and the built `projectgraph.html` embeds LICENSE + notices as an inert `<script type="text/plain" id="projectgraph-licenses">` block (checked by `verify-dist`). The release zip carries LICENSE and THIRD_PARTY_NOTICES.md. |
+| ADR-025 | Accepted (Supervisor Directive 003): repository root is `E:\ProjectGraph` | The application was copied (not moved) from `projectgraph-v0.1-spec-pack/` to the root; 106/106 files verified by SHA-256. The original pack is retained unchanged except for an added `MIGRATED_TO_ROOT.md` pointer, and is excluded from Git with `.lain/` via `.gitignore`. `.gitattributes` pins LF checkout so a default Windows clone builds byte-identical output. |
+
+Consequences for earlier records: ADR-013 is extended (the skill now defines three workflows but still promises no automatic discovery or launch). ADR-014 is unchanged: CONTINUATION.md is narrative, not a graph cache. PRODUCT_SPEC's deferred "automatic source scanning" remains deferred for the editor; scanning is performed by the user's agent under the skill.
+
+## Decision change procedure
+
+Record the affected ADR, request source, concrete behavior change, reason, data/migration impact, alternatives, acceptance updates, and approval status. An agent may suggest a change, but cannot relabel a deferred feature as a dependency to sneak it into v0.1. Routine code organization and compatible package fixes do not require a new ADR.

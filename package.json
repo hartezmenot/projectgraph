@@ -1,0 +1,37 @@
+{
+  "name": "projectgraph",
+  "version": "0.1.0-rc.1",
+  "private": true,
+  "description": "Offline editor for portable Markdown project blueprints (ProjectGraph v0.1).",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "^20.0.0 || ^22.0.0 || >=24.0.0"
+  },
+  "scripts": {
+    "dev": "vite --open /projectgraph.html",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "build": "vite build && node scripts/verify-dist.mjs",
+    "check": "npm run typecheck && npm run test && npm run build",
+    "release": "node scripts/package-release.mjs",
+    "notices": "node scripts/third-party-notices.mjs"
+  },
+  "dependencies": {
+    "@xyflow/react": "12.3.5",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0",
+    "@types/node": "20.17.10",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@vitejs/plugin-react": "4.7.0",
+    "typescript": "5.6.3",
+    "vite": "6.4.6",
+    "vite-plugin-singlefile": "2.3.4",
+    "vitest": "4.1.12"
+  }
+}

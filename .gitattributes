@@ -1,0 +1,9 @@
+# Check out every text file with LF on all platforms (also with core.autocrlf=true on Windows).
+# The sample PROJECT.md is bundled into projectgraph.html and round-trip tested byte-for-byte,
+# so line endings must not depend on the clone's OS for the build to be reproducible.
+* text=auto eol=lf
+
+# Historical records are stored byte-for-byte (no line-ending normalization).
+docs/archive/** -text
+docs/evidence/** -text
+docs/handoffs/** -text
