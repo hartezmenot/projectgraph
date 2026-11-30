@@ -1,0 +1,33 @@
+npm notice run projectgraph@0.1.0-rc.1 check
+npm notice run npm run typecheck && npm run test && npm run build
+npm notice run projectgraph@0.1.0-rc.1 typecheck
+npm notice run tsc --noEmit -p tsconfig.json
+npm notice run projectgraph@0.1.0-rc.1 test
+npm notice run vitest run
+
+ RUN  v4.1.12 /tmp/opencode/pg-clean-clone
+
+
+ Test Files  6 passed (6)
+      Tests  78 passed (78)
+   Start at  02:30:03
+   Duration  529ms (transform 568ms, setup 0ms, import 767ms, tests 342ms, environment 1ms)
+
+npm notice run projectgraph@0.1.0-rc.1 build
+npm notice run vite build && node scripts/verify-dist.mjs
+vite v6.4.6 building for production...
+transforming...
+✓ 73 modules transformed.
+rendering chunks...
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: projectgraph-C0HgZYwT.js
+[plugin vite:singlefile] Inlining: style-t1WA6LKx.css
+computing gzip size...
+dist/projectgraph.html  500.25 kB │ gzip: 150.23 kB
+✓ built in 948ms
+verify-dist: dist/projectgraph.html
+  size: 500253 bytes
+  sha256: 12e31271498f9b3d97c0267e0c1cf7d2ad93375fe8a5af71e9671400022e21e4
+  warning: String literals containing URLs (not loaded at runtime unless used): https://pro.reactflow.dev https://reactflow.dev https://github.com/xyflow/xyflow.git https://jorgebucaran.com https://github.com/d3/d3-color.git https://github.com/d3/d3-dispatch.git https://github.com/d3/d3-drag.git https://github.com/d3/d3-ease.git https://github.com/d3/d3-interpolate.git https://github.com/d3/d3-selection.git https://github.com/d3/d3-timer.git https://github.com/d3/d3-transition.git https://github.com/d3/d3-zoom.git https://github.com/facebook/react.git https://github.com/react/react.git https://github.com/pmndrs/zustand.git
+  structural offline checks: passed (run the AT01 browser test for real evidence)

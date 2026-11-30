@@ -23,7 +23,7 @@ Prepared 2026-11-30 (UTC) by DeepSeek V4.1 Flash on Arch Linux. This report supp
 | Native installed Firefox | **15/15** core journey + **15/15** proposal/handoff journey, against the release-zip HTML |
 | `npm audit` | 0 vulnerabilities |
 | Bundled license notices | 17 packages; `verify-dist` passed |
-| Clean-clone reproduction | Pending; see the final section. |
+| Clean-clone reproduction | Commit `9ab3a47`: `npm ci` + `npm run check` reproduced the same HTML SHA-256 (final section). |
 
 The HTML is byte-identical to the historical Windows build (`12e31271…`), even though this build ran on Linux with Node.js 26. The ZIP changed after the README/CHANGELOG status update; its new hash is recorded above and in `release/ProjectGraph-v0.1.0-rc.1.zip.sha256`.
 
@@ -219,6 +219,9 @@ All paths are relative to the repository root.
 | [`evidence/LINUX-2026-11-30/npm-check.log`](evidence/LINUX-2026-11-30/npm-check.log) | Typecheck + unit + build |
 | [`evidence/LINUX-2026-11-30/npm-release.log`](evidence/LINUX-2026-11-30/npm-release.log) | Release packaging |
 | [`evidence/LINUX-2026-11-30/npm-audit.log`](evidence/LINUX-2026-11-30/npm-audit.log) | Audit result |
+| [`evidence/LINUX-2026-11-30/clean-clone-npm-ci.log`](evidence/LINUX-2026-11-30/clean-clone-npm-ci.log) | Clean-clone install |
+| [`evidence/LINUX-2026-11-30/clean-clone-check.log`](evidence/LINUX-2026-11-30/clean-clone-check.log) | Clean-clone typecheck/unit/build |
+| [`evidence/LINUX-2026-11-30/clean-clone-html.sha256`](evidence/LINUX-2026-11-30/clean-clone-html.sha256) | Clean-clone HTML hash |
 | [`evidence/LINUX-2026-11-30/geckodriver-console-excerpt.txt`](evidence/LINUX-2026-11-30/geckodriver-console-excerpt.txt) | Firefox-internal console lines; no application page errors |
 | [`evidence/LINUX-2026-11-30/screenshots/`](evidence/LINUX-2026-11-30/screenshots/) | Installed-Firefox screenshots |
 
@@ -238,7 +241,29 @@ For the installed-Firefox run, place geckodriver on `PATH` or in `/tmp/opencode/
 
 ## Clean-clone reproduction
 
-To be appended after the verification commit is created. The source tree, not this working directory, is the reproducible input.
+Verified after commit `9ab3a4742ef8a3949f88172c2233a2c338b3b6bf` (`docs: record Arch Linux native Firefox verification`):
+
+```text
+$ git clone --no-local /mnt/win/ProjectGraph /tmp/opencode/pg-clean-clone
+$ cd /tmp/opencode/pg-clean-clone
+$ git rev-parse HEAD
+9ab3a4742ef8a3949f88172c2233a2c338b3b6bf
+$ npm ci
+added 122 packages, and audited 123 packages in 1s
+found 0 vulnerabilities
+$ npm run check
+ Test Files  6 passed (6)
+      Tests  78 passed (78)
+dist/projectgraph.html  500.25 kB
+verify-dist: dist/projectgraph.html
+  size: 500253 bytes
+  sha256: 12e31271498f9b3d97c0267e0c1cf7d2ad93375fe8a5af71e9671400022e21e4
+  structural offline checks: passed (run the AT01 browser test for real evidence)
+$ sha256sum dist/projectgraph.html
+12e31271498f9b3d97c0267e0c1cf7d2ad93375fe8a5af71e9671400022e21e4  dist/projectgraph.html
+```
+
+The clone was a real copy (`--no-local`) of the commit, not the working tree: it contained no `node_modules/`, `dist/`, `release/`, or untracked takeover files. npm 12 again blocked esbuild's postinstall script; the locked Linux platform binary was installed and the build succeeded. The product code is unchanged from `2d7416c`, so a fresh Linux clone reproduces the historical Windows HTML hash. The handoff commit that follows this verification commit is documentation-only.
 
 ## Verification statement
 
