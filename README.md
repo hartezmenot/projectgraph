@@ -5,7 +5,8 @@
 ProjectGraph keeps requirements, feature relationships, verification records, and handoffs in portable Markdown, and gives you an offline graph editor (`projectgraph.html`) to review and change them. It works for new projects and for **existing repositories** adopted through the ProjectGraph skill and the coding agent you already use.
 
 > **Current status: release candidate 1 (0.1.0-rc.1), not published.**
-> Verified on Windows 11 + Microsoft Edge 157 only: typecheck, 78 unit tests, the single-file build and 8 browser journeys against the built `projectgraph.html` (opened via `file://`, network emulated offline). macOS + Safari and Linux + Firefox are **untested**. A physical network-disconnection test and a human review of an adoption proposal have **not** been performed yet ([docs/MANUAL_TESTS.md](docs/MANUAL_TESTS.md)). Verification record: [docs/RC1_VERIFICATION.md](docs/RC1_VERIFICATION.md). (`docs/` links refer to the source repository, not the release zip.)
+> Automated checks passed on Windows 11 + Microsoft Edge 157 (historical) and on Arch Linux + native Firefox 161: typecheck, 78 unit tests, the single-file build, and 8 Playwright journeys per browser engine. On Arch Linux the release HTML was also driven through the installed Firefox via WebDriver from a `file://` path containing spaces and non-ASCII characters: create → two nodes → drag → review/apply → download → fresh-session reimport (byte-identical), plus proposal review and handoff/continuation/decision downloads.
+> macOS + Safari is **untested**. A physical network-disconnection test and a human review of an adoption proposal have **not** been performed yet ([docs/MANUAL_TESTS.md](docs/MANUAL_TESTS.md)). Verification records: [Windows RC1](docs/RC1_VERIFICATION.md) and [Arch Linux](docs/VERIFICATION-2026-11-30-linux.md). (`docs/` links refer to the source repository, not the release zip.)
 
 ## How it is meant to work
 
@@ -44,13 +45,14 @@ You review the proposal in the editor item by item. Conflicts (changes to approv
 
 ## Development
 
-Requirements: Node.js 20, 22 or ≥ 24 and npm (required by Vitest 4 and Playwright 1.65). Tested with Node.js 24.16.0 and npm 11.13.0 on Windows 11; other versions untested. `package-lock.json` pins the dependency tree and `.gitattributes` pins LF line endings, so a fresh clone builds a byte-identical `projectgraph.html`.
+Requirements: Node.js 20, 22 or ≥ 24 and npm (required by Vitest 4 and Playwright 1.65). Tested with Node.js 24.16.0 and npm 11.13.0 on Windows 11, and Node.js 26.13.1 and npm 12.2.3 on Arch Linux; other versions untested. `package-lock.json` pins the dependency tree and `.gitattributes` pins LF line endings, so a fresh clone builds a byte-identical `projectgraph.html`.
 
 ```sh
 npm ci                      # install exactly the locked dependencies
 npm run check               # typecheck + unit tests + build → dist/projectgraph.html (+ offline/license checks)
-npx playwright install chromium
-npm run test:e2e            # browser tests against dist/projectgraph.html via file://
+npx playwright install chromium firefox
+npm run test:e2e            # browser tests against dist/projectgraph.html via file:// (Chromium)
+PG_BROWSERS=firefox npm run test:e2e  # Playwright's Firefox engine (not installed Firefox)
 PG_BROWSERS=msedge npm run test:e2e   # use locally installed Edge instead (Windows/macOS)
 npm run release             # release/ProjectGraph-v<version>/ + zip + SHA-256 sums
 npm run notices             # regenerate THIRD_PARTY_NOTICES.md after changing runtime dependencies

@@ -1,0 +1,87 @@
+{
+  "when": "2026-11-30T18:21:07.160Z",
+  "browser": {
+    "name": "firefox",
+    "version": "161.0",
+    "binary": "/usr/bin/firefox",
+    "driver": "geckodriver 0.37.0"
+  },
+  "app": "file:///tmp/opencode/pg-native/PG%20test%20%C3%BC/projectgraph.html",
+  "htmlSha256": "12e31271498f9b3d97c0267e0c1cf7d2ad93375fe8a5af71e9671400022e21e4",
+  "resources": [],
+  "results": [
+    {
+      "name": "Installed native Firefox",
+      "ok": true,
+      "detail": "161.0"
+    },
+    {
+      "name": "Proposal review opens",
+      "ok": true,
+      "detail": "first-adoption notice present"
+    },
+    {
+      "name": "Proposal items are selectable",
+      "ok": true,
+      "detail": "20/20 checked by default"
+    },
+    {
+      "name": "Items can be deselected before accepting",
+      "ok": true,
+      "detail": "20 -> 19"
+    },
+    {
+      "name": "Adoption draft applies as revision 1",
+      "ok": true
+    },
+    {
+      "name": "Adopted project identity and revision",
+      "ok": true,
+      "detail": "id=notes-cli rev=1"
+    },
+    {
+      "name": "Adopted nodes are present",
+      "ok": true,
+      "detail": "9 nodes"
+    },
+    {
+      "name": "Every adopted leaf stays proposed",
+      "ok": true,
+      "detail": "notes-add:proposed notes-list:proposed notes-delete:proposed notes-search:proposed notes-export:proposed json-store:proposed store-tests:proposed"
+    },
+    {
+      "name": "No agent-written evidence or reviews",
+      "ok": true,
+      "detail": "evidence=0 reviews=0"
+    },
+    {
+      "name": "No node is verified",
+      "ok": true
+    },
+    {
+      "name": "Handoff uses applied revision and honest defaults",
+      "ok": true,
+      "detail": "revision + Not supplied"
+    },
+    {
+      "name": "Handoff does not claim tests passed",
+      "ok": true,
+      "detail": "no false pass claim"
+    },
+    {
+      "name": "Continuation snapshot is labelled proposed",
+      "ok": true,
+      "detail": "sections present"
+    },
+    {
+      "name": "Decision entry is append-shaped",
+      "ok": true,
+      "detail": "entry sections present"
+    },
+    {
+      "name": "No runtime network requests",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

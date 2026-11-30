@@ -1,0 +1,17 @@
+PASS  Installed native Firefox — 161.0
+PASS  Proposal review opens — first-adoption notice present
+PASS  Proposal items are selectable — 20/20 checked by default
+PASS  Items can be deselected before accepting — 20 -> 19
+PASS  Adoption draft applies as revision 1
+PASS  Adopted project identity and revision — id=notes-cli rev=1
+PASS  Adopted nodes are present — 9 nodes
+PASS  Every adopted leaf stays proposed — notes-add:proposed notes-list:proposed notes-delete:proposed notes-search:proposed notes-export:proposed json-store:proposed store-tests:proposed
+PASS  No agent-written evidence or reviews — evidence=0 reviews=0
+PASS  No node is verified
+PASS  Handoff uses applied revision and honest defaults — revision + Not supplied
+PASS  Handoff does not claim tests passed — no false pass claim
+PASS  Continuation snapshot is labelled proposed — sections present
+PASS  Decision entry is append-shaped — entry sections present
+PASS  No runtime network requests — []
+
+ALL NATIVE FIREFOX ADOPTION/HANDOFF CHECKS PASSED

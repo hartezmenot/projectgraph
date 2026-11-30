@@ -21,6 +21,22 @@ The automated suite uses Playwright's emulated offline mode plus the app's `conn
 |---|---|---|---|---|---|
 | | | | | Not run | |
 
+## M1-Linux — Physical network disconnection (Arch Linux + Firefox)
+
+Prepared 2026-11-30 for the Arch Linux machine. Do this when no agent session depends on the network; the person performing it must record the result.
+
+1. Extract `projectgraph.html` from `release/ProjectGraph-v0.1.0-rc.1.zip` (or copy `dist/projectgraph.html`) into a folder whose path contains a space and a non-ASCII character, e.g. `~/PG test ü/`.
+2. Record its SHA-256 (`sha256sum projectgraph.html`). The RC1 HTML is `12e31271498f9b3d97c0267e0c1cf7d2ad93375fe8a5af71e9671400022e21e4`.
+3. Disconnect Wi-Fi and unplug Ethernet (or enable airplane mode). Confirm Firefox cannot load a website.
+4. Open the file with Firefox via `file://`. Open DevTools → Network and Console before continuing.
+5. Click **Create project**, name it, add a group and a feature, connect them (Inspector → Add relation), drag one node, **Review changes** → Apply with your name and a reason, **Download PROJECT.md**.
+6. Close Firefox completely, reopen the file (still offline), **Import/reload** the downloaded PROJECT.md. Both nodes, the relation and the moved position must be back.
+7. Pass if every step works, the Network tab lists only `file:`/`data:`/`blob:` entries, and the Console shows no page errors.
+
+| Date | Tester | OS / Firefox version | HTML SHA-256 | Result | Notes |
+|---|---|---|---|---|---|
+| | | | | Not run | |
+
 ## M2 — Human review of an agent adoption proposal (AT19/AT21 human step)
 
 In the 2026-11-12 run the reviewer was a script. This step needs a real person.
@@ -37,6 +53,8 @@ Material: `docs/evidence/AT19-2026-11-12/initial-adoption/PROJECT.proposed.md` a
 |---|---|---|---|---|---|
 | | | | | | Not run |
 
+Automated native evidence (2026-11-30): the installed Firefox 161 proposal-review path was exercised through geckodriver — 20 selectable items, one deselected, 9 adopted nodes, all leaves proposed, no evidence/reviews, revision 1. This proves the UI path, not a human judgement; the M2 row stays Not run until a person decides. Evidence: `docs/evidence/LINUX-2026-11-30/`.
+
 ## M3 — Native platform smoke (AT16)
 
 Repeat M1 steps 3–5 (network may stay on) on each platform with the same HTML file. Playwright WebKit is not Safari and does not count.
@@ -45,3 +63,5 @@ Repeat M1 steps 3–5 (network may stay on) on each platform with the same HTML 
 |---|---|---|---|---|---|
 | macOS | Safari | Not run | Not run | Not run | Not run |
 | Linux (distribution) | Firefox | Not run | Not run | Not run | Not run |
+
+Automated native evidence (2026-11-30): Arch Linux + installed Firefox 161, driven through geckodriver from a `file://` path with spaces and non-ASCII characters. The release-zip HTML passed create/drag/apply/download/fresh-session reimport and proposal/handoff/continuation/decision downloads, with no runtime network resource entries. This is native-browser evidence but not a human manual smoke test, so the Linux row above remains Not run. See `docs/VERIFICATION-2026-11-30-linux.md`.

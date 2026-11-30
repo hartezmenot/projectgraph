@@ -1,0 +1,22 @@
+npm notice run projectgraph@0.1.0-rc.1 npx
+npm notice run 'playwright' test --reporter=list
+
+Running 8 tests using 3 workers
+
+(node:1291221) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1291222) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1291220) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  2 [firefox] › tests/e2e/navigation.spec.ts:56:1 › AT07: search, filters, keyboard selection/editing, review/apply/export, focus, labels, 1024×768 (2.9s)
+  ✓  1 [firefox] › tests/e2e/offline.spec.ts:71:1 › AT01/AT02: offline create → two connected nodes → apply → download → fresh-context reimport (3.4s)
+  ✓  4 [firefox] › tests/e2e/offline.spec.ts:161:1 › AT04/AT13: invalid import keeps the open project; draft blocks download (802ms)
+AT18 timings {"importToInteractiveMs":1041,"selectMedianMs":12,"saveMedianMs":11,"selectMs":[15,13,13,12,8,9,9],"saveMs":[15,11,14,9,12,8,7]}
+  ✓  3 [firefox] › tests/e2e/limits.spec.ts:81:1 › AT18: 200 nodes / 400 edges — import-to-interactive and edit response (3.4s)
+  ✓  5 [firefox] › tests/e2e/offline.spec.ts:185:1 › AT15: untrusted text stays inert in the packaged app (521ms)
+  ✓  6 [firefox] › tests/e2e/limits.spec.ts:118:1 › AT18: over-limit files are refused explicitly and the open project is kept (695ms)
+  ✓  7 [firefox] › tests/e2e/offline.spec.ts:205:1 › AT21: proposal review adds only selected items to the draft (690ms)
+  ✓  8 [firefox] › tests/e2e/offline.spec.ts:219:1 › AT13: reimport never silently replaces draft or applied work (1.0s)
+
+  8 passed (7.4s)

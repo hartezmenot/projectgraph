@@ -1,0 +1,4 @@
+npm notice run projectgraph@0.1.0-rc.1 release
+npm notice run node scripts/package-release.mjs
+package-release: release/ProjectGraph-v0.1.0-rc.1.zip (15 files)
+package-release: 2734fdf82ff3fc91a9ffa8eb4dc8ebb1515f59c77728bfa17e616cf135f54820  ProjectGraph-v0.1.0-rc.1.zip

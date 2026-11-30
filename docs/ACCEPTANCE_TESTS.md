@@ -1,6 +1,6 @@
 # Acceptance tests and evidence protocol
 
-All AT01–AT23 are release gates (AT19–AT23 added by the 2026-11-12 supervisor decision). First recorded results: [TEST_REPORT-2026-11-12.md](TEST_REPORT-2026-11-12.md); latest: [TEST_REPORT-2026-11-12-session6.md](TEST_REPORT-2026-11-12-session6.md) (Windows + Edge only). Procedures that need a person or another machine: [MANUAL_TESTS.md](MANUAL_TESTS.md). Record each actual result in [TEST_REPORT.template.md](../templates/TEST_REPORT.template.md). `Not run`, `Blocked`, and `Failed` are different outcomes. A passing unit test does not substitute for a native-platform smoke test.
+All AT01–AT23 are release gates (AT19–AT23 added by the 2026-11-12 supervisor decision). First recorded results: [TEST_REPORT-2026-11-12.md](TEST_REPORT-2026-11-12.md); Windows + Edge results: [TEST_REPORT-2026-11-12-session6.md](TEST_REPORT-2026-11-12-session6.md); Arch Linux + native Firefox automated results: [VERIFICATION-2026-11-30-linux.md](VERIFICATION-2026-11-30-linux.md). Procedures that need a person or another machine: [MANUAL_TESTS.md](MANUAL_TESTS.md). Record each actual result in [TEST_REPORT.template.md](../templates/TEST_REPORT.template.md). `Not run`, `Blocked`, and `Failed` are different outcomes. A passing unit test does not substitute for a native-platform smoke test.
 
 ## Test layers
 

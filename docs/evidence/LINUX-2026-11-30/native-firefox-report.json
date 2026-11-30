@@ -1,0 +1,92 @@
+{
+  "when": "2026-11-30T18:21:21.720Z",
+  "browser": {
+    "name": "firefox",
+    "version": "161.0",
+    "binary": "/usr/bin/firefox",
+    "driver": "geckodriver 0.37.0"
+  },
+  "platform": "linux x64",
+  "app": "file:///tmp/opencode/pg-native/PG%20test%20%C3%BC/projectgraph.html",
+  "htmlSha256": "12e31271498f9b3d97c0267e0c1cf7d2ad93375fe8a5af71e9671400022e21e4",
+  "resources": {
+    "session1": [],
+    "session2": []
+  },
+  "consoleLogs": null,
+  "results": [
+    {
+      "name": "Native Firefox loads file:// app",
+      "ok": true,
+      "detail": "ProjectGraph"
+    },
+    {
+      "name": "Browser is installed Mozilla Firefox",
+      "ok": true,
+      "detail": "{\"browserName\":\"firefox\",\"browserVersion\":\"161.0\",\"platform\":\"linux\"}"
+    },
+    {
+      "name": "Graph renders two nodes and one edge",
+      "ok": true,
+      "detail": "{\"edges\":1,\"nodes\":2,\"paths\":1}"
+    },
+    {
+      "name": "Pointer drag moves the node into the draft",
+      "ok": true,
+      "detail": "420 -> 29"
+    },
+    {
+      "name": "Apply commits the draft",
+      "ok": true
+    },
+    {
+      "name": "Downloaded project ID and revision",
+      "ok": true,
+      "detail": "id=demo-project revision=1"
+    },
+    {
+      "name": "Viewport persisted",
+      "ok": true,
+      "detail": "{\"x\":20,\"y\":30,\"zoom\":1.2}"
+    },
+    {
+      "name": "Logout fields persisted",
+      "ok": true,
+      "detail": "{\"scope\":\"approved\",\"position\":{\"x\":420,\"y\":180}}"
+    },
+    {
+      "name": "Contains relation persisted",
+      "ok": true,
+      "detail": "[{\"id\":\"settings-has-logout\",\"type\":\"contains\",\"source\":\"settings\",\"target\":\"logout\"}]"
+    },
+    {
+      "name": "Drag position serialized as an integer",
+      "ok": true,
+      "detail": "29"
+    },
+    {
+      "name": "No transient UI state serialized",
+      "ok": true
+    },
+    {
+      "name": "No runtime network requests (session 1)",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "Fresh session restores the nodes",
+      "ok": true,
+      "detail": "2 rows"
+    },
+    {
+      "name": "Re-export from a fresh session is byte-identical",
+      "ok": true,
+      "detail": "2190 vs 2190 bytes"
+    },
+    {
+      "name": "No runtime network requests (session 2)",
+      "ok": true,
+      "detail": "[]"
+    }
+  ]
+}

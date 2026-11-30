@@ -5,6 +5,8 @@ coverage/
 playwright-report/
 test-results/
 *.log
+# Verification logs under docs/evidence/ are retained evidence, not transient output.
+!docs/evidence/**/*.log
 .DS_Store
 Thumbs.db
 .env

@@ -2,8 +2,9 @@
 
 ## 0.1.0-rc.1 — release candidate 1 (not published)
 
-Status: release candidate verified on Windows 11 + Edge 157 only (see docs/RC1_VERIFICATION.md). macOS + Safari and Linux + Firefox untested; physical network-disconnection test and human adoption review outstanding (docs/MANUAL_TESTS.md).
+Status: release candidate verified by automated checks on Windows 11 + Edge 157 (historical) and Arch Linux + native Firefox 161 (2026-11-30); macOS + Safari untested; physical network-disconnection test and human adoption review outstanding (docs/MANUAL_TESTS.md).
 
+- Linux takeover verification (2026-11-30): typecheck, 78/78 unit tests, 8/8 Playwright Firefox and Chromium journeys, native Firefox 161 `file://` create/drag/apply/download/reimport and proposal/handoff journeys, build/offline/license checks, and `npm audit` 0; `projectgraph.html` reproduced byte-identically (`12e31271…`). No product code changed. See docs/VERIFICATION-2026-11-30-linux.md.
 - Repository cleanup (Supervisor Directive 004): superseded specification-pack documents, the stale manifest/validation files and the one-off migration script moved to `docs/archive/pre-release/` with a superseded notice; historical records stored without line-ending conversion.
 
 - Licensing: MIT `LICENSE` (provisional holder "2026 ProjectGraph contributors"); generated `THIRD_PARTY_NOTICES.md` (17 bundled packages); license + notices embedded in `projectgraph.html`; the build fails if a bundled package lacks a notice (ADR-024).

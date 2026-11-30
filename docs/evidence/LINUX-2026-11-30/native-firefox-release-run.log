@@ -1,0 +1,20 @@
+source artifact: /tmp/opencode/pg-native/release-extract/ProjectGraph-v0.1.0-rc.1/projectgraph.html
+geckodriver ready; app: file:///tmp/opencode/pg-native/PG%20test%20%C3%BC/projectgraph.html
+PASS  Native Firefox loads file:// app — ProjectGraph
+PASS  Browser is installed Mozilla Firefox — {"browserName":"firefox","browserVersion":"161.0","platform":"linux"}
+PASS  Graph renders two nodes and one edge — {"edges":1,"nodes":2,"paths":1}
+PASS  Pointer drag moves the node into the draft — 420 -> 29
+PASS  Apply commits the draft
+PASS  Downloaded project ID and revision — id=demo-project revision=1
+PASS  Viewport persisted — {"x":20,"y":30,"zoom":1.2}
+PASS  Logout fields persisted — {"scope":"approved","position":{"x":420,"y":180}}
+PASS  Contains relation persisted — [{"id":"settings-has-logout","type":"contains","source":"settings","target":"logout"}]
+PASS  Drag position serialized as an integer — 29
+PASS  No transient UI state serialized
+PASS  No runtime network requests (session 1) — []
+PASS  Fresh session restores the nodes — 2 rows
+PASS  Re-export from a fresh session is byte-identical — 2190 vs 2190 bytes
+PASS  No runtime network requests (session 2) — []
+INFO  browser console log API unavailable in Firefox/geckodriver: HTTP method not allowed
+
+ALL NATIVE FIREFOX CHECKS PASSED
