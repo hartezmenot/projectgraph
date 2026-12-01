@@ -1,0 +1,78 @@
+ProjectGraph v0.1.0-rc.1 — release artifact audit
+Date: 2026-12-01 (UTC)
+Repository: /mnt/win/ProjectGraph
+Product code commit: 2d7416cb53f2af675e1c5ed337f121761765f93b
+Verification commit: 9ab3a4742ef8a3949f88172c2233a2c338b3b6bf
+Preceding handoff commit: 12d57ac8edb828c0da98cc052e2a7c2fb57dfc0a
+
+Frozen artifact hashes
+$ sha256sum dist/projectgraph.html release/ProjectGraph-v0.1.0-rc.1.zip release/ProjectGraph-v0.1.0-rc.1.zip.sha256
+12e31271498f9b3d97c0267e0c1cf7d2ad93375fe8a5af71e9671400022e21e4  dist/projectgraph.html
+e2b32a65a6abb939b4a21284b54582b6668d5e797cc8096f56d6e5c81c2059c8  release/ProjectGraph-v0.1.0-rc.1.zip
+7a2969ed117a7ca90688b65c6f98e763020c8de902326a7c691ba4d3d38a6ca5  release/ProjectGraph-v0.1.0-rc.1.zip.sha256
+
+ZIP contents
+$ unzip -l release/ProjectGraph-v0.1.0-rc.1.zip
+Archive:  release/ProjectGraph-v0.1.0-rc.1.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     4324  1980-00-00 00:00   ProjectGraph-v0.1.0-rc.1/CHANGELOG.md
+     1082  1980-00-00 00:00   ProjectGraph-v0.1.0-rc.1/LICENSE
+     1737  1980-00-00 00:00   ProjectGraph-v0.1.0-rc.1/QUICKSTART.md
+     5837  1980-00-00 00:00   ProjectGraph-v0.1.0-rc.1/README.md
+     1332  1980-00-00 00:00   ProjectGraph-v0.1.0-rc.1/SHA256SUMS.txt
+    18109  1980-00-00 00:00   ProjectGraph-v0.1.0-rc.1/THIRD_PARTY_NOTICES.md
+     1934  1980-00-00 00:00   ProjectGraph-v0.1.0-rc.1/example-project/.projectgraph/CONTINUATION.md
+      370  1980-00-00 00:00   ProjectGraph-v0.1.0-rc.1/example-project/.projectgraph/DECISIONS.md
+      767  1980-00-00 00:00   ProjectGraph-v0.1.0-rc.1/example-project/.projectgraph/HANDOFF.md
+     4328  1980-00-00 00:00   ProjectGraph-v0.1.0-rc.1/example-project/.projectgraph/PROJECT.md
+   500253  1980-00-00 00:00   ProjectGraph-v0.1.0-rc.1/projectgraph.html
+     2525  1980-00-00 00:00   ProjectGraph-v0.1.0-rc.1/skill/projectgraph/CONTINUATION.template.md
+      650  1980-00-00 00:00   ProjectGraph-v0.1.0-rc.1/skill/projectgraph/DECISION.template.md
+     2464  1980-00-00 00:00   ProjectGraph-v0.1.0-rc.1/skill/projectgraph/HANDOFF.template.md
+    14903  1980-00-00 00:00   ProjectGraph-v0.1.0-rc.1/skill/projectgraph/SKILL.md
+---------                     -------
+   560615                     15 files
+
+Skill and templates in the repository
+$ sha256sum skills/projectgraph/SKILL.md templates/CONTINUATION.template.md templates/HANDOFF.template.md templates/DECISION.template.md
+2cb27a8e91bba0faeb94e85ab8771e38d6c6aae291ce43b2beb821bc5f0afacd  skills/projectgraph/SKILL.md
+438f49b8c70af8f96bbfa8a8a9c7cb9f0c3b5a176884255d136ce62748445f9f  templates/CONTINUATION.template.md
+da4efbc0403f8dba289c5249fddd71ada79aee198eec01d503df94f7fc96e888  templates/HANDOFF.template.md
+e200991820b8eb9534b0cf0ee1e18b89ba47ba992ad4c92ec41d5ba3e8305e09  templates/DECISION.template.md
+
+Skill and templates inside the ZIP
+$ unzip -p release/ProjectGraph-v0.1.0-rc.1.zip ProjectGraph-v0.1.0-rc.1/skill/projectgraph/<file> | sha256sum
+2cb27a8e91bba0faeb94e85ab8771e38d6c6aae291ce43b2beb821bc5f0afacd  SKILL.md
+438f49b8c70af8f96bbfa8a8a9c7cb9f0c3b5a176884255d136ce62748445f9f  CONTINUATION.template.md
+da4efbc0403f8dba289c5249fddd71ada79aee198eec01d503df94f7fc96e888  HANDOFF.template.md
+e200991820b8eb9534b0cf0ee1e18b89ba47ba992ad4c92ec41d5ba3e8305e09  DECISION.template.md
+
+Path audit
+$ unzip -p ... README.md | grep -n "skills/projectgraph"
+38:Give your coding agent [skills/projectgraph/SKILL.md](skills/projectgraph/SKILL.md). It decides between:
+$ unzip -p ... QUICKSTART.md | grep -n "skill/projectgraph"
+11:1. Give your coding agent the ProjectGraph skill (`skill/projectgraph/SKILL.md` in this bundle) and ask it to adopt the repository.
+$ unzip -l ... | grep "skill/projectgraph"
+     2525  1980-00-00 00:00   ProjectGraph-v0.1.0-rc.1/skill/projectgraph/CONTINUATION.template.md
+      650  1980-00-00 00:00   ProjectGraph-v0.1.0-rc.1/skill/projectgraph/DECISION.template.md
+     2464  1980-00-00 00:00   ProjectGraph-v0.1.0-rc.1/skill/projectgraph/HANDOFF.template.md
+    14903  1980-00-00 00:00   ProjectGraph-v0.1.0-rc.1/skill/projectgraph/SKILL.md
+
+Finding: The bundle contains the skill and all three templates, and QUICKSTART.md uses the correct bundle path skill/projectgraph/. The bundle README.md links to the source-repository path skills/projectgraph/SKILL.md, which is not present in the extracted ZIP. The bundle has no standalone per-harness installation guide. This is a documentation defect in the frozen RC1 artifact; it is not being rebuilt without owner approval and re-verification. The source repository now provides docs/INSTALLING-THE-SKILL.md, and the release notes include install steps.
+
+Takeover files (untouched)
+$ sha256sum ARCH_LINUX_CHECKLIST.md DEEPSEEK_START_PROMPT.md HANDOFF_TO_DEEPSEEK.md ProjectGraph_DeepSeek_V4_1_Flash_Handoff.zip "Claude outputs"/*
+b35361532f069948829ccb6aba1b1960f0c80b4c9fade18e4bc8518c9f94426d  ARCH_LINUX_CHECKLIST.md
+513003344cad768cc7c9bc1bee9ea3280894ee7edcbe05facb206846d0f341cb  DEEPSEEK_START_PROMPT.md
+61bfeceb782475392a92a0be789acdd6879d944df4317c0ec6af21c3bf389e7a  HANDOFF_TO_DEEPSEEK.md
+4a13fe47a6eb67ec6da4e4567d919a0df3041e0ee7f1060c8b54e9f2ba2f11af  ProjectGraph_DeepSeek_V4_1_Flash_Handoff.zip
+d9dfebe033490754524684b5c692167a820f948c2089d595cf809af90e32da67  Claude outputs/GREM-COOKING-PROBLEM.md
+2cd126b6cea5757c64208714cce14389deeb4a1e84286af7e629f7c574d902cf  Claude outputs/GREM-HANDOFF.md
+07526ebe9898aa7bef8f843ef72fb6704d5095ca188f59754c32183d439a3a81  Claude outputs/GREM-LANGUAGE-SKETCH.md
+8cae89143aecb1c7d06d7cf37b6b5fd3e9f19241f7723454c28e66b5ba69a7d4  Claude outputs/HANDOFF.md
+
+Artifact status
+- HTML and ZIP hashes above match the engineering-verified RC1 artifact.
+- The five takeover files remain untracked and unchanged in this preparation.
+- No Git remote, tag, push or publication exists.

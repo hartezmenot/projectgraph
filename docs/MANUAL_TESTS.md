@@ -6,6 +6,31 @@ Use the RC1 file: `projectgraph.html` from `release/ProjectGraph-v0.1.0-rc.1.zip
 
 These checks must be done by a real person on real hardware. They must not be simulated, and in M2 the approval decision must be the reviewer's own.
 
+## Gate status and where to record results
+
+| Gate | Current status | Record in this file |
+|---|---|---|
+| M1 — physical offline, Windows + Edge | **Not run** | [M1 table](#m1--physical-network-disconnection-windows--edge) |
+| M1-Linux — physical offline, Arch Linux + Firefox | **Not run** | [M1-Linux table](#m1-linux--physical-network-disconnection-arch-linux--firefox) |
+| M2 — human adoption review | **Not run** | [M2 table](#m2--human-review-of-an-agent-adoption-proposal-at19at21-human-step) |
+| M3 — macOS + Safari | **Not run** | [M3 table](#m3--native-platform-smoke-at16) |
+
+Record directly in the matching table. Use `Pass`, `Fail`, `Blocked`, or `Not run`. Never write `Pass` without the date, your name, the exact OS/browser version, the `projectgraph.html` SHA-256, the procedure you followed, and what you observed. Screenshots and command output supplement the record; they do not replace it.
+
+Minimum evidence for a `Pass`:
+
+- date (UTC or local with offset) and a real person's name or handle;
+- the machine's OS and browser version;
+- the HTML SHA-256 (RC1 is `12e31271498f9b3d97c0267e0c1cf7d2ad93375fe8a5af71e9671400022e21e4`);
+- the network state for M1, and the Network/Console observation;
+- the steps performed and the observed result;
+- any deviation, failure, or confusing step;
+- where the screenshots or command output are kept.
+
+Record the result, then commit the table (or give the completed table to the agent). Only after a genuine result is recorded may `HANDOFF.md` or the release notes be updated. Do not mark a gate `Pass` from the automated native evidence; that evidence is separate and is recorded in [VERIFICATION-2026-11-30-linux.md](VERIFICATION-2026-11-30-linux.md).
+
+Related records: [PUBLICATION_CHECKLIST.md](PUBLICATION_CHECKLIST.md) (what happens after the results), [RELEASE_NOTES-v0.1.0-rc.1.md](RELEASE_NOTES-v0.1.0-rc.1.md) (public-facing status), and [INSTALLING-THE-SKILL.md](INSTALLING-THE-SKILL.md) (agent setup for the M2 review).
+
 ## M1 — Physical network disconnection (Windows + Edge)
 
 The automated suite uses Playwright's emulated offline mode plus the app's `connect-src 'none'` policy. This test removes the network for real.
