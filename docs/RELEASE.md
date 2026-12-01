@@ -1,6 +1,6 @@
 # v0.1.0 release scope and publishing checklist
 
-Status (2026-12-01): release candidate RC1 is locally verified and approved at the engineering level; see [RC1_VERIFICATION.md](RC1_VERIFICATION.md) and [VERIFICATION-2026-11-30-linux.md](VERIFICATION-2026-11-30-linux.md). **Not published.** Publication remains blocked on the owner's M1/M2 evidence and explicit authorization; follow [PUBLICATION_CHECKLIST.md](PUBLICATION_CHECKLIST.md). macOS + Safari remains **Not run**, and AT14/AT23 remain **Partial** (see [MANUAL_TESTS.md](MANUAL_TESTS.md) and the Linux report).
+Status (2026-12-01): release candidate RC1 is locally verified and approved at the engineering level; see [RC1_VERIFICATION.md](RC1_VERIFICATION.md) and [VERIFICATION-2026-11-30-linux.md](VERIFICATION-2026-11-30-linux.md). **Not published.** The owner has accepted the RC for now and chosen to keep it unpublished. M1 remains **Not run**, M2 is **Partial** (started, not completed), macOS + Safari remains **Not run**, and AT14/AT23 remain **Partial** (see [MANUAL_TESTS.md](MANUAL_TESTS.md) and the Linux report). Publication is not authorized; follow [PUBLICATION_CHECKLIST.md](PUBLICATION_CHECKLIST.md) if that decision is reopened.
 
 ## Release contract
 
@@ -16,12 +16,13 @@ Ship a functioning manual graph editor, portable memory format and documentation
 | Automated checks | Pass: Windows 11 + Edge 157 historical; Arch Linux + native Firefox 161 and Playwright Firefox/Chromium |
 | Clean-clone build | Pass at verification commit `9ab3a4742ef8a3949f88172c2233a2c338b3b6bf` |
 | M1 physical offline | **Not run** |
-| M2 human adoption review | **Not run** |
+| M2 human adoption review | **Partial** — owner opened, read some, applied some items; not completed |
 | M3 macOS + Safari | **Not run** |
 | AT14 / AT23 | **Partial** |
+| Owner decision | 2026-12-01: accepted the RC for now; keep unpublished |
 | Skill in bundle | **Yes** — `skill/projectgraph/` with `SKILL.md` and three templates |
 | Skill installation guide | [INSTALLING-THE-SKILL.md](INSTALLING-THE-SKILL.md) |
-| Publication | Prepared; not authorized |
+| Publication | Not authorized |
 | Tag / remote / release | None |
 
 ## Local release bundle
@@ -72,7 +73,7 @@ The source repository also retains tests, schema, instructions, lockfile and spe
 - [ ] Screenshots, if used, are from the actual app and sample data is labeled.
 - [ ] Changelog contains actual changes; no invented migration or support promises.
 - [ ] Skill and templates are present in the bundle; installation instructions are accessible in [INSTALLING-THE-SKILL.md](INSTALLING-THE-SKILL.md) and the release notes.
-- [ ] AT14/AT23 **Partial** coverage and macOS/Safari **Not run** are stated in the release notes and handoff.
+- [ ] M1/M3 **Not run**, M2 **Partial**, AT14/AT23 **Partial**, and macOS/Safari **Not run** are stated in the release notes and handoff.
 - [ ] The frozen ZIP's README skill-path mismatch is accepted and disclosed, or fixed with owner-approved re-verification.
 - [ ] Owner has selected a license and copyright attribution; actual LICENSE and dependency notices included.
 - [ ] Owner has supplied the intended GitHub repository/account and remote publication authorization.
@@ -82,7 +83,7 @@ License: MIT, `Copyright (c) 2026 ProjectGraph contributors` (Supervisor Directi
 
 ## GitHub publication sequence
 
-The detailed, gated version is [PUBLICATION_CHECKLIST.md](PUBLICATION_CHECKLIST.md). Do not create a remote, tag, push or release until the owner's M1/M2 results are recorded and publication is explicitly authorized.
+The detailed, gated version is [PUBLICATION_CHECKLIST.md](PUBLICATION_CHECKLIST.md). The owner has accepted the RC for now and has not authorized publication. Do not create a remote, tag, push or release until M1/M2 evidence is completed or explicitly waived and publication is explicitly authorized.
 
 1. Finish and inspect the local candidate, diff, test report, zip and release notes.
 2. Confirm only missing ownership/license/publication decisions with the owner; do not ask again if already authorized.

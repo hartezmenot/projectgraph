@@ -2,6 +2,8 @@
 
 Prepared 2026-11-30 (UTC) by DeepSeek V4.1 Flash on Arch Linux. This report supplements the historical Windows report [RC1_VERIFICATION.md](RC1_VERIFICATION.md); it does not replace it. **Not published; no Git remote exists.** Nothing below covers macOS or Safari.
 
+Post-report update (2026-12-01): the owner began the M2 human review, read some items, applied some items, and did not complete it. The current M2 status is therefore **Partial**, not Pass. M1 remains **Not run** and M3 remains **Not run**. The M2 row below records the 2026-11-30 state; current results are in [MANUAL_TESTS.md](MANUAL_TESTS.md).
+
 ## Summary
 
 | Item | Value |

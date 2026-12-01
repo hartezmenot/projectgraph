@@ -1,6 +1,6 @@
 # Manual tests that need a person or another machine
 
-Automated results are in `docs/TEST_REPORT-*.md`. The procedures below cannot be performed by the implementation agent: they need a physical action, a human judgement, or hardware that was not available. Record results in the tables (Pass / Fail / Not run), with date, tester and the `projectgraph.html` SHA-256 you used. Leave rows "Not run" until they are really performed.
+Automated results are in `docs/TEST_REPORT-*.md`. The procedures below cannot be performed by the implementation agent: they need a physical action, a human judgement, or hardware that was not available. Record results in the tables (Pass / Fail / Partial / Not run), with date, tester and the `projectgraph.html` SHA-256 you used. Leave rows "Not run" until they are really performed.
 
 Use the RC1 file: `projectgraph.html` from `release/ProjectGraph-v0.1.0-rc.1.zip` (or build it: `npm ci && npm run check && npm run release`). Its SHA-256 is listed in `docs/RC1_VERIFICATION.md` and in the zip's `SHA256SUMS.txt`; check it with `certutil -hashfile projectgraph.html SHA256` (Windows) or `shasum -a 256 projectgraph.html` (macOS/Linux) and record it.
 
@@ -12,10 +12,10 @@ These checks must be done by a real person on real hardware. They must not be si
 |---|---|---|
 | M1 — physical offline, Windows + Edge | **Not run** | [M1 table](#m1--physical-network-disconnection-windows--edge) |
 | M1-Linux — physical offline, Arch Linux + Firefox | **Not run** | [M1-Linux table](#m1-linux--physical-network-disconnection-arch-linux--firefox) |
-| M2 — human adoption review | **Not run** | [M2 table](#m2--human-review-of-an-agent-adoption-proposal-at19at21-human-step) |
+| M2 — human adoption review | **Partial** — started 2026-12-01, not completed | [M2 table](#m2--human-review-of-an-agent-adoption-proposal-at19at21-human-step) |
 | M3 — macOS + Safari | **Not run** | [M3 table](#m3--native-platform-smoke-at16) |
 
-Record directly in the matching table. Use `Pass`, `Fail`, `Blocked`, or `Not run`. Never write `Pass` without the date, your name, the exact OS/browser version, the `projectgraph.html` SHA-256, the procedure you followed, and what you observed. Screenshots and command output supplement the record; they do not replace it.
+Record directly in the matching table. Use `Pass`, `Fail`, `Partial`, `Blocked`, or `Not run`. Never write `Pass` without the date, your name, the exact OS/browser version, the `projectgraph.html` SHA-256, the procedure you followed, and what you observed. Screenshots and command output supplement the record; they do not replace it.
 
 Minimum evidence for a `Pass`:
 
@@ -76,9 +76,11 @@ Material: `docs/evidence/AT19-2026-11-12/initial-adoption/PROJECT.proposed.md` a
 
 | Date | Reviewer | Items accepted / total | Wrong or overstated claims | UI problems | Result |
 |---|---|---|---|---|---|
-| | | | | | Not run |
+| 2026-12-01 | Owner (role only) | Some items applied; counts not recorded | Not assessed — review incomplete | Owner reported the app is hard to use; details not recorded | **Partial** — opened, read some, applied some; not completed |
 
-Automated native evidence (2026-11-30): the installed Firefox 161 proposal-review path was exercised through geckodriver — 20 selectable items, one deselected, 9 adopted nodes, all leaves proposed, no evidence/reviews, revision 1. This proves the UI path, not a human judgement; the M2 row stays Not run until a person decides. Evidence: `docs/evidence/LINUX-2026-11-30/`.
+Owner note (2026-12-01): the M2 review was started but not completed. The owner applied some items, then accepted the release candidate for now without a final M2 approval. This row must not be read as a completed human adoption review.
+
+Automated native evidence (2026-11-30): the installed Firefox 161 proposal-review path was exercised through geckodriver — 20 selectable items, one deselected, 9 adopted nodes, all leaves proposed, no evidence/reviews, revision 1. This proves the UI path, not a human judgement; the M2 row stays Partial until a person completes the review. Evidence: `docs/evidence/LINUX-2026-11-30/`.
 
 ## M3 — Native platform smoke (AT16)
 

@@ -1,6 +1,6 @@
 # GitHub publication checklist — ProjectGraph v0.1.0-rc.1
 
-Status: **prepared 2026-12-01; NOT PUBLISHED.** The engineering verification is approved. Publication remains blocked on the owner's M1/M2 evidence, the stated platform limitations, and explicit owner authorization.
+Status: **prepared 2026-12-01; NOT PUBLISHED.** The engineering verification is approved. On 2026-12-01 the owner accepted the release candidate for now and chose to keep it unpublished. M1 remains **Not run**, M2 is **Partial**, macOS + Safari remains **untested**, and publication still requires a new explicit owner decision and the other gates below.
 
 Do not create a remote, push, tag, or GitHub release while any unchecked gate below remains. A preparation document is not a release claim.
 
@@ -23,6 +23,8 @@ The HTML and ZIP must stay byte-identical to the engineering-verified artifact. 
 
 ## Gate 0 — owner decisions
 
+Owner decision (2026-12-01): accept the RC for now and keep it unpublished. Publication is **not** authorized; reopening it requires a new explicit decision.
+
 - [ ] License and copyright holder confirmed. The current `LICENSE` says “Copyright (c) 2026 ProjectGraph contributors”, which remains provisional.
 - [ ] Authorized GitHub account and repository confirmed.
 - [ ] Public release explicitly authorized.
@@ -36,7 +38,7 @@ Record the owner's genuine results in [MANUAL_TESTS.md](MANUAL_TESTS.md). Do not
 
 - [ ] **M1-Linux** — physical network disconnection on Arch Linux + Firefox. Record date, tester, OS/Firefox version, HTML SHA-256, result, and Network/Console observations.
 - [ ] **M1 Windows/Edge** — only if a Windows machine is used. Otherwise leave **Not run** and disclose it; do not infer a pass from the historical Edge run.
-- [ ] **M2** — human review of the adoption proposal. Record reviewer, accepted/rejected items, any wrong or overstated claims, UI problems, and result.
+- [ ] **M2** — human review of the adoption proposal. **Partial (2026-12-01):** owner opened it, read some, applied some items, and did not complete the review. Reviewer recorded as “Owner (role only)”; counts and claim assessment were not recorded. Finish the review, or keep it Partial and disclose it.
 - [ ] **M3 macOS/Safari** — either native evidence from a Mac, or **Not run** in the release notes and README. Playwright WebKit is not Safari.
 - [ ] **AT14/AT23** — review the **Partial** status. Either accept it as a documented limitation or close it with human evidence for archive-before-replace and a fresh reader. Do not relabel it Pass from the automated download checks.
 - [ ] Update [HANDOFF.md](../HANDOFF.md) and the release notes with the recorded results. Do not edit the historical Windows report.
@@ -151,6 +153,8 @@ If `gh` is unavailable, create the release in the GitHub UI with the same tag, t
 | ZIP `README.md` skill path | **Defect** — links to source path `skills/projectgraph/SKILL.md`, absent in the ZIP |
 | Per-harness installation instructions in ZIP | **Not included** — added to this repository at [INSTALLING-THE-SKILL.md](INSTALLING-THE-SKILL.md); release notes include a short version |
 | OpenCode global install | **Verified 2026-11-30** — `~/.config/opencode/skills/projectgraph/`; not part of the ZIP |
+| M1 physical offline | **Not run** — no physical disconnection performed |
+| M2 human adoption review | **Partial** — owner opened, read some, applied some items on 2026-12-01; not completed, no final approval |
 | AT14/AT23 | **Partial** — handoff/continuation/decision downloads exercised; archive-before-replace and a fresh human reader not exercised on Linux |
 | macOS + Safari | **Not run** — no Mac available; Playwright WebKit does not count |
 | Takeover files | **Untouched** — five untracked items remain outside the release artifact |
@@ -166,4 +170,4 @@ Stop and report if any of these occurs:
 - The owner has not authorized the repository, tag, or publication.
 - Publishing would require rewriting history or replacing an existing tag.
 
-Current exact next action: **the owner performs M1-Linux and M2, records the results in [MANUAL_TESTS.md](MANUAL_TESTS.md), and tells the agent the recorded outcome.** No tag or remote exists yet.
+Current exact next action: **none for the product; the owner accepted the RC for now and no publication is authorized.** If publication is reopened later, finish M2 and perform M1-Linux, record the results in [MANUAL_TESTS.md](MANUAL_TESTS.md), re-check the frozen hashes, and then review this checklist again. No tag or remote exists.

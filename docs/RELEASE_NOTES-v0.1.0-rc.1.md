@@ -1,6 +1,6 @@
 # ProjectGraph v0.1.0-rc.1 — beta release notes (draft)
 
-> **Draft status — not published.** This file is prepared for the owner's publication decision. M1 physical offline testing and M2 human adoption review are **not yet recorded**. macOS + Safari is **untested**. Replace the manual-gate rows from [MANUAL_TESTS.md](MANUAL_TESTS.md) before publishing, and do not claim a gate passed unless the recorded row contains the owner's date, tester, and artifact hash.
+> **Draft status — not published.** This file is prepared for the owner's publication decision. On 2026-12-01 the owner accepted the release candidate for now and chose to keep it unpublished. M1 physical offline testing is **Not run**; the M2 human adoption review is **Partial** (opened, read some, applied some items, not completed); macOS + Safari is **untested**. Do not publish without a new owner decision, and do not claim a gate passed unless the recorded row contains the owner's date, tester, and artifact hash.
 
 ProjectGraph is a visual project blueprint that survives changing agents, sessions, and plans. It keeps requirements, feature relationships, verification records, and handoffs in portable Markdown, and gives you an offline graph editor in a single `projectgraph.html` file. No server, account, database, or network connection is required.
 
@@ -64,12 +64,12 @@ Inside the extracted bundle the skill path is `skill/projectgraph/` (singular). 
 | Arch Linux + native Firefox 161 | **Pass (automated, headless)** | 15/15 core `file://` journey + 15/15 proposal/handoff journey |
 | Clean-clone reproduction | **Pass** | Fresh clone of the verification commit reproduced the same HTML hash |
 | M1 physical network disconnection | **Not run** | [MANUAL_TESTS.md](MANUAL_TESTS.md) |
-| M2 human adoption review | **Not run** | [MANUAL_TESTS.md](MANUAL_TESTS.md) |
+| M2 human adoption review | **Partial** | Owner opened, read some, applied some items on 2026-12-01; not completed; counts and claims not recorded |
 | M3 macOS + Safari | **Not run** | No Mac available; Playwright WebKit is not Safari |
 | AT14 handoff continuity | **Partial** | Download inspected; fresh human reader not exercised on Linux |
 | AT23 history-preserving handoff/decisions | **Partial** | Downloads inspected; archive-before-replace and decision append path not exercised end-to-end on Linux |
 
-The native Linux evidence is installed Firefox driven through geckodriver, not Playwright's engine. It is automated and headless; it is not a human visual smoke test. Firefox/geckodriver did not expose the browser-log API, so console-error coverage comes from Playwright.
+The native Linux evidence is installed Firefox driven through geckodriver, not Playwright's engine. It is automated and headless; it is not a human visual smoke test. Firefox/geckodriver did not expose the browser-log API, so console-error coverage comes from Playwright. On 2026-12-01 the owner began the M2 review, applied some items, and did not complete it; the release candidate was accepted for now without a final M2 approval.
 
 ## Tested environments
 
@@ -89,7 +89,8 @@ Node.js 24.16.0/npm 11.13.0 on Windows and Node.js 26.13.1/npm 12.2.3 on Arch Li
 - `sourceRef` is updated manually. Review identities are recorded names, not authenticated.
 - The graph is bounded to 200 nodes, 400 relations, and 2 MiB per file.
 - macOS + Safari has not been tested. Do not treat the macOS/WebKit compatibility of the toolchain as a Safari pass.
-- Physical network disconnection and a human adoption review remain manual gates; the automated offline evidence is not a substitute.
+- Physical network disconnection (M1) is **Not run**; the human adoption review (M2) is **Partial**. The automated offline and native evidence is not a substitute for either gate.
+- Owner usability feedback (2026-12-01): the UI felt hard to use. This is recorded as feedback, not a defect fix or a verification result.
 - AT14/AT23 remain partial as described above.
 - The license holder string “2026 ProjectGraph contributors” is provisional until the owner confirms it.
 
@@ -123,8 +124,9 @@ MIT. See `LICENSE` and `THIRD_PARTY_NOTICES.md` in the bundle. The copyright hol
 
 ## Before this draft is published
 
+- [ ] Owner reopens the publication decision. The current decision (2026-12-01) is to accept the RC for now and keep it unpublished.
 - [ ] M1-Linux result recorded (or explicitly left Not run and disclosed).
-- [ ] M2 result recorded.
+- [ ] M2 review completed and recorded (currently **Partial**: opened, read some, applied some items).
 - [ ] M3 macOS/Safari left Not run and disclosed, or closed with native evidence.
 - [ ] AT14/AT23 status matches the evidence.
 - [ ] Owner confirms the license holder, repository, tag, release type, and publication authorization.
