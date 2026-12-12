@@ -10,9 +10,7 @@ ProjectGraph keeps requirements, feature relationships, verification records, an
 
 The top row is the sequence — prompt → graph opens left → approve + note → back to the agent with the tile still open. The bottom half is what then stays on your screen **side by side**: left, ProjectGraph in graph mode; right, your agent's CLI in text mode — **the same work in two views**, node highlighted on the left matching the line highlighted on the right, approval as the bridge, graph zooming to wherever the agent currently is.
 
-> **Current status: source repository public at [github.com/hartezmenot/projectgraph](https://github.com/hartezmenot/projectgraph); release candidate 1 code plus ADR-027…035 improvements — no GitHub Release/tag yet.**
-> Automated checks on Arch Linux + Chromium: typecheck, 101 unit tests, 23 Playwright journeys against the built file via `file://`, plus the single-file build and offline/license checks. Historical RC1 verification on Windows 11 + Edge and native Firefox 161 remains recorded in [docs/RC1_VERIFICATION.md](docs/RC1_VERIFICATION.md) and [docs/VERIFICATION-2026-11-30-linux.md](docs/VERIFICATION-2026-11-30-linux.md).
-> macOS + Safari is **untested**; the physical network-disconnection test (M1) has **not** been performed and the human adoption review (M2) is only partial ([docs/MANUAL_TESTS.md](docs/MANUAL_TESTS.md)). (`docs/` links refer to the source repository, not the release zip.)
+> **Status:** source public, no GitHub Release yet · macOS/Safari untested · details in [HANDOFF.md](HANDOFF.md).
 
 ## What it is — and what it is not
 
