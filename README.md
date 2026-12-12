@@ -2,11 +2,13 @@
 
 **A visual project blueprint that survives changing agents, sessions, and plans.**
 
-ProjectGraph keeps requirements, feature relationships, verification records, and handoffs in portable Markdown, and gives you an offline graph editor (`projectgraph.html`) to review and change them. It works for new projects and for **existing repositories** adopted through the ProjectGraph skill and the coding agent you already use.
+ProjectGraph keeps requirements, feature relationships, verification records, and handoffs in portable Markdown, and gives you an offline graph editor (`projectgraph.html`) to review and change them. It works for new projects and for **existing repositories** adopted through the ProjectGraph skill and the coding agent you already use. The skill format is portable across coding agents that can read local files and run Node — **OpenCode, Claude Code, Claude, Codex (ChatGPT's coding agent), and similar** all follow the same `SKILL.md`; the editor itself needs no agent at all.
 
 <div align="center">
-  <img src="docs/images/agent-projectgraph-loop.svg" alt="Loop diagram: you send a request, the coding agent brainstorms options in ProjectGraph, you approve scope, the agent implements approved work with live activity, and evidence returns for your review" width="960">
+  <img src="docs/images/agent-projectgraph-loop.svg" alt="Split-screen diagram: left tile ProjectGraph in graph mode with Login highlighted in-progress and zoomed, right tile the agent CLI in text mode showing the same implementing step highlighted; an Approve + note arrow bridges them" width="960">
 </div>
+
+Left is ProjectGraph in graph mode, right is your agent's CLI in text mode — **the same work in two views**: the node highlighted on the left is the line highlighted on the right, approval is the bridge between them, and the graph zooms to wherever the agent currently is.
 
 > **Current status: source repository public at [github.com/hartezmenot/projectgraph](https://github.com/hartezmenot/projectgraph); release candidate 1 code plus ADR-027…035 improvements — no GitHub Release/tag yet.**
 > Automated checks on Arch Linux + Chromium: typecheck, 101 unit tests, 23 Playwright journeys against the built file via `file://`, plus the single-file build and offline/license checks. Historical RC1 verification on Windows 11 + Edge and native Firefox 161 remains recorded in [docs/RC1_VERIFICATION.md](docs/RC1_VERIFICATION.md) and [docs/VERIFICATION-2026-11-30-linux.md](docs/VERIFICATION-2026-11-30-linux.md).
@@ -22,6 +24,17 @@ ProjectGraph keeps requirements, feature relationships, verification records, an
 | A side-by-side window while the agent works: live activity, touched files, drift warnings | An enforced lock — it surfaces drift honestly, it cannot police your filesystem |
 
 **Green means Verified — human reviewed:** current passing evidence for every criterion at the recorded `sourceRef`, a human review citing that evidence, workflow `needs_review`, approved scope, and verified prerequisites. Discovery metadata such as "implementation: present" never turns anything green.
+
+## Install the skill in 30 seconds
+
+You don't set anything up by hand. **Send this GitHub link to your coding agent and ask it to install, then restart your agent session:**
+
+```text
+Install the ProjectGraph skill from https://github.com/hartezmenot/projectgraph into this project for my coding agent, then tell me to restart the session.
+Copy skills/projectgraph/* (SKILL.md, check-project.mjs, make-openable.mjs, open-opener.mjs, wait-approval.mjs, commands/, *.template.md) and this repo's templates into my harness's skill location — OpenCode: .opencode/skills/projectgraph/ (commands to .opencode/commands/), Claude Code: .claude/skills/projectgraph/ (commands to .claude/commands/), global: ~/.config/opencode/skills/ or ~/.claude/skills/. Verify with node --check on the scripts, don't modify project code, and report the installed paths.
+```
+
+Then **restart your agent session** so it discovers the skill. **Already have an existing project?** Just run **`/projectgraph-adopt`** (or ask the agent to adopt it): it scans read-only and leaves a proposed blueprint in your waiting tray. New idea instead? `/projectgraph-brainstorm` — no chat prompt needed, it opens the editor note for you.
 
 ## Screenshots
 
