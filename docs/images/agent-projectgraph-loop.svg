@@ -25,8 +25,8 @@
     <path d="M 208 259 C 240 259, 220 259, 252 259" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>
     <!-- group -->
     <rect x="58" y="128" width="180" height="56" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2">
-      <animate attributeName="fill" values="#fef3c7;#fef3c7;#fef3c7;#fef3c7;#fef3c7;#dcfce7;#fef3c7" keyTimes="0;0.25;0.42;0.58;0.75;0.92;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/>
-      <animate attributeName="stroke" values="#b45309;#b45309;#b45309;#b45309;#b45309;#15803d;#b45309" keyTimes="0;0.25;0.42;0.58;0.75;0.92;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/>
+      <animate attributeName="fill" values="#fef3c7;#fef3c7;#fef3c7;#fef3c7;#fef3c7;#dcfce7;#fef3c7" keyTimes="0;0.25;0.42;0.58;0.75;0.92;1" calcMode="discrete" dur="6s" repeatCount="indefinite"/>
+      <animate attributeName="stroke" values="#b45309;#b45309;#b45309;#b45309;#b45309;#15803d;#b45309" keyTimes="0;0.25;0.42;0.58;0.75;0.92;1" calcMode="discrete" dur="6s" repeatCount="indefinite"/>
     </rect>
     <text x="72" y="150" font-size="10" fill="#92400e">GROUP</text>
     <text x="72" y="168" font-size="15" font-weight="700" fill="#0f172a">Settings</text>
@@ -36,16 +36,16 @@
     </circle>
     <!-- Login: current / in progress -->
     <rect x="58" y="230" width="150" height="58" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="3">
-      <animate attributeName="fill" values="#dbeafe;#ede9fe;#dcfce7;#dcfce7;#dcfce7;#dcfce7;#dbeafe" keyTimes="0;0.25;0.42;0.58;0.75;0.92;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/>
-      <animate attributeName="stroke" values="#2563eb;#7e22ce;#15803d;#15803d;#15803d;#15803d;#2563eb" keyTimes="0;0.25;0.42;0.58;0.75;0.92;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/>
+      <animate attributeName="fill" values="#dbeafe;#ede9fe;#dcfce7;#dcfce7;#dcfce7;#dcfce7;#dbeafe" keyTimes="0;0.25;0.42;0.58;0.75;0.92;1" calcMode="discrete" dur="6s" repeatCount="indefinite"/>
+      <animate attributeName="stroke" values="#2563eb;#7e22ce;#15803d;#15803d;#15803d;#15803d;#2563eb" keyTimes="0;0.25;0.42;0.58;0.75;0.92;1" calcMode="discrete" dur="6s" repeatCount="indefinite"/>
     </rect>
     <text x="72" y="252" font-size="10" fill="#1d4ed8">FEATURE · APPROVED</text>
     <text x="72" y="270" font-size="15" font-weight="700" fill="#0f172a">Login</text>
     <text x="72" y="283" font-size="11" font-weight="600" fill="#2563eb">● in progress — zoomed</text>
     <!-- Logout: blocked -->
     <rect x="252" y="230" width="150" height="58" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2">
-      <animate attributeName="fill" values="#fef3c7;#fef3c7;#dbeafe;#fee2e2;#dcfce7;#dcfce7;#fef3c7" keyTimes="0;0.25;0.42;0.58;0.75;0.92;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/>
-      <animate attributeName="stroke" values="#b45309;#b45309;#2563eb;#b91c1c;#15803d;#15803d;#b45309" keyTimes="0;0.25;0.42;0.58;0.75;0.92;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/>
+      <animate attributeName="fill" values="#fef3c7;#fef3c7;#dbeafe;#fee2e2;#dcfce7;#dcfce7;#fef3c7" keyTimes="0;0.25;0.42;0.58;0.75;0.92;1" calcMode="discrete" dur="6s" repeatCount="indefinite"/>
+      <animate attributeName="stroke" values="#b45309;#b45309;#2563eb;#b91c1c;#15803d;#15803d;#b45309" keyTimes="0;0.25;0.42;0.58;0.75;0.92;1" calcMode="discrete" dur="6s" repeatCount="indefinite"/>
     </rect>
     <text x="266" y="252" font-size="10" fill="#92400e">FEATURE · APPROVED</text>
     <text x="266" y="270" font-size="15" font-weight="700" fill="#0f172a">Logout</text>
@@ -84,8 +84,8 @@
     <circle cx="640" cy="78" r="6" fill="#4ade80"/>
     <!-- moving highlight synced to the graph's current node -->
     <rect x="584" y="218" width="372" height="29" rx="6" fill="#2563eb" opacity="0.9">
-      <animate attributeName="y" values="218;282;314;314;346;346;218" keyTimes="0;0.25;0.42;0.58;0.75;0.92;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/>
-      <animate attributeName="fill" values="#2563eb;#7c3aed;#2563eb;#dc2626;#16a34a;#16a34a;#2563eb" keyTimes="0;0.25;0.42;0.58;0.75;0.92;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/>
+      <animate attributeName="y" values="218;282;314;314;346;346;218" keyTimes="0;0.25;0.42;0.58;0.75;0.92;1" calcMode="discrete" dur="6s" repeatCount="indefinite"/>
+      <animate attributeName="fill" values="#2563eb;#7c3aed;#2563eb;#dc2626;#16a34a;#16a34a;#2563eb" keyTimes="0;0.25;0.42;0.58;0.75;0.92;1" calcMode="discrete" dur="6s" repeatCount="indefinite"/>
     </rect>
     <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14">
       <text x="596" y="140" fill="#e2e8f0"><tspan fill="#4ade80">$</tspan> opencode "implement login"</text>
@@ -93,7 +93,7 @@
       <text x="596" y="204" fill="#e2e8f0">&gt; you approved Option A <tspan fill="#4ade80">✓</tspan></text>
       <text x="596" y="236" fill="#ffffff" font-weight="700">● implementing: Login (login)</text>
       <text x="596" y="268" fill="#e2e8f0">  edit src/auth/login.ts</text>
-      <text x="596" y="300" fill="#e2e8f0">  test: login flow …<animate attributeName="fill" values="#e2e8f0;#e2e8f0;#c4b5fd;#4ade80;#4ade80;#4ade80;#e2e8f0" keyTimes="0;0.25;0.42;0.58;0.75;0.92;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/></text>
+      <text x="596" y="300" fill="#e2e8f0">  test: login flow …<animate attributeName="fill" values="#e2e8f0;#e2e8f0;#c4b5fd;#4ade80;#4ade80;#4ade80;#e2e8f0" keyTimes="0;0.25;0.42;0.58;0.75;0.92;1" calcMode="discrete" dur="6s" repeatCount="indefinite"/></text>
       <text x="596" y="332" fill="#fbbf24">→ next: Logout (blocked on Login)</text>
       <text x="596" y="364" fill="#4ade80">✓ done only with evidence + your review</text>
     </g>
@@ -102,7 +102,7 @@
   <text x="662" y="84" font-size="15" font-weight="700" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Agent CLI — text mode</text>
 
   <g opacity="0">
-    <animate attributeName="opacity" values="0;0;0;0;0;1;0" keyTimes="0;0.25;0.42;0.58;0.75;0.92;1" calcMode="discrete" dur="12s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;0;0;0;0;1;0" keyTimes="0;0.25;0.42;0.58;0.75;0.92;1" calcMode="discrete" dur="6s" repeatCount="indefinite"/>
     <rect x="375" y="436" width="250" height="34" rx="17" fill="#15803d"/>
     <text x="500" y="458" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">✓ ALL DONE — smoke pass</text>
   </g>
