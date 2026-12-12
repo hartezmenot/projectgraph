@@ -8,13 +8,13 @@ ProjectGraph keeps requirements, feature relationships, verification records, an
   <img src="docs/images/agent-workflow-storyboard.svg" alt="Animated storyboard: agent CLI fullscreen, its tile slides right as the ProjectGraph graph opens left, a cursor ticks Option A, clicks Approve, types the note start Settings first and sends, the right terminal shows the approval-wait shell, then processing resumes zoomed into the current node and the loop repeats" width="960">
 </div>
 
-The top row is the sequence — prompt → graph opens left → approve + note → back to the agent with the tile still open. The bottom half is what then stays on your screen **side by side** (shown full-size again below): left, ProjectGraph in graph mode; right, your agent's CLI in text mode — **the same work in two views**, node highlighted on the left matching the line highlighted on the right, approval as the bridge, graph zooming to wherever the agent currently is. The bottom scene cycles every 6 seconds through the work phases — blue **running** → violet **smoke test** → blue **next running** → red **error** → green **fixed/pass** → **ALL DONE — smoke pass**, then repeats — so a glance shows which phase the agent is in right now.
+The top row is the sequence — prompt → graph opens left → approve + note → back to the agent with the tile still open. The bottom half is what then stays on your screen **side by side** (shown full-size again below): left, ProjectGraph in graph mode; right, your agent's CLI in text mode — **the same work in two views**, node highlighted on the left matching the line highlighted on the right, approval as the bridge, graph zooming to wherever the agent currently is. The bottom scene cycles every 4 seconds through the work phases — blue **running** → violet **smoke test** → blue **next running** → red **error** → green **fixed/pass** → **ALL DONE — smoke pass**, then repeats — so a glance shows which phase the agent is in right now.
 
 <div align="center">
   <img src="docs/images/agent-projectgraph-loop.svg" alt="Full-size split-screen: ProjectGraph graph mode on the left with Login highlighted in-progress and zoomed, Logout blocked, Backup planned, Add profile proposed; agent CLI text mode on the right with the same implementing step highlighted; the scene cycles running, smoke test, next running, error, green, all done" width="960">
 </div>
 
-*The same split-screen at full size — this second SVG is the live side-by-side view itself, cycling running → smoke test → next running → error → green → ALL DONE every 6 seconds.*
+*The same split-screen at full size — this second SVG is the live side-by-side view itself, cycling running → smoke test → next running → error → green → ALL DONE every 4 seconds.*
 
 > **Status:** source public, no GitHub Release yet · macOS/Safari untested · details in [HANDOFF.md](HANDOFF.md).
 
