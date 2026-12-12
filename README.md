@@ -8,7 +8,7 @@ ProjectGraph keeps requirements, feature relationships, verification records, an
   <img src="docs/images/agent-flow-sequence.svg" alt="Sequence: 1 you invoke brainstorming, 2 the agent opens ProjectGraph as a left tile and waits, 3 you approve an option with a note like start Settings first, 4 you return to the agent while the left tile stays open; below, the live split-screen: graph mode left, agent CLI text mode right, same node highlighted on both" width="960">
 </div>
 
-The top row is the sequence — prompt → graph opens left → approve + note → back to the agent with the tile still open. The bottom half is what then stays on your screen **side by side**: left, ProjectGraph in graph mode; right, your agent's CLI in text mode — **the same work in two views**, node highlighted on the left matching the line highlighted on the right, approval as the bridge, graph zooming to wherever the agent currently is.
+The top row is the sequence — prompt → graph opens left → approve + note → back to the agent with the tile still open. The bottom half is what then stays on your screen **side by side**: left, ProjectGraph in graph mode; right, your agent's CLI in text mode — **the same work in two views**, node highlighted on the left matching the line highlighted on the right, approval as the bridge, graph zooming to wherever the agent currently is. The bottom scene cycles every 12 seconds through the work phases — blue **running** → violet **smoke test** → blue **next running** → red **error** → green **fixed/pass** → **ALL DONE — smoke pass**, then repeats — so a glance shows which phase the agent is in right now.
 
 > **Status:** source public, no GitHub Release yet · macOS/Safari untested · details in [HANDOFF.md](HANDOFF.md).
 
