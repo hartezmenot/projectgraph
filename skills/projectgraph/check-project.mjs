@@ -44,7 +44,7 @@ function failArg(m) {
 function locateProject() {
   if (opts.project) {
     const p = resolve(opts.project);
-    if (basename(p).toLowerCase() === 'project.md') return p;
+    if (p.toLowerCase().endsWith('.md')) return p;
     for (const cand of [join(p, '.projectgraph', 'PROJECT.md'), join(p, 'PROJECT.md')]) if (existsSync(cand)) return cand;
     return join(p, '.projectgraph', 'PROJECT.md'); // will report as missing below
   }
@@ -56,7 +56,11 @@ function locateProject() {
 
 const projectPath = locateProject();
 const parentDir = dirname(projectPath);
-const inferredRoot = basename(parentDir) === '.projectgraph' ? dirname(parentDir) : parentDir;
+// Repo root is the folder containing .projectgraph/ when the file lives under it
+// (including proposals/*.md); otherwise the file's own folder.
+const pathParts = parentDir.split(sep);
+const pgIdx = pathParts.indexOf('.projectgraph');
+const inferredRoot = pgIdx > 0 ? pathParts.slice(0, pgIdx).join(sep) || sep : parentDir;
 const repoRoot = resolve(opts.repo ?? inferredRoot);
 
 const fails = [];
