@@ -47,7 +47,7 @@ The sample project through the real editor (no mockups — these are captures of
 
 1. **You send a request** to your coding agent (`/projectgraph-brainstorm …`, or plain words).
 2. **The agent brainstorms in the graph first** — settling real forks as **Option A/B groups** with tradeoffs, draft criteria, dependencies, and open questions — and writes a proposal. No code yet.
-3. **You review and approve scope** in the editor (pick an option by approving its group; bulk-approve exists for adopted graphs). Approval is only for brainstorming/scope — and **graph-only until accepted**.
+3. **You review and approve scope** in the editor (pick an option by approving its group; bulk-approve exists for adopted graphs). Approval is only for brainstorming/scope — and **graph-only until accepted**. The agent is meanwhile blocked in a background `wait-approval.mjs` shell; your Apply (marker file + downloaded revision) wakes it with the decision printed, no polling by hand.
 4. **The agent implements approved scope** while ProjectGraph watches from the side: its live activity feed shows the current node, step, and touched files; the checker flags touched files outside approved `sourcePaths` as **drift**. Bug fixes and routine work inside approved scope need no new approval round.
 5. **Evidence returns for your review.** Only evidence + your human review turns a node green — agents can record evidence they actually produced, never reviews or approvals.
 

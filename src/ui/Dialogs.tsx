@@ -53,8 +53,8 @@ export function ReviewDialog(props: {
   markReviewed: ReadonlySet<string>;
   onCancel: () => void;
   onDiscard: () => void;
-  onApplied: (doc: ProjectDocument) => void;
-  onApplyAndDownload?: (doc: ProjectDocument) => void;
+  onApplied: (doc: ProjectDocument, info: { actor: string; reason: string }) => void;
+  onApplyAndDownload?: (doc: ProjectDocument, info: { actor: string; reason: string }) => void;
 }) {
   const diff = useMemo(() => diffDocuments(props.base, props.draft, props.markReviewed), [props.base, props.draft, props.markReviewed]);
   // Prefilled from the last name used in this browser (ADR-027); always editable here.
@@ -83,7 +83,7 @@ export function ReviewDialog(props: {
                 rememberName(actor);
                 const r = applyDraft({ base: props.base, draft: props.draft, actor, reason, at: nowUtc(), markReviewed: props.markReviewed });
                 if (!r.ok) setIssues(r.issues);
-                else props.onApplied(r.value);
+                else props.onApplied(r.value, { actor: actor.trim(), reason: reason.trim() });
               }}
             >
               Apply
@@ -97,7 +97,7 @@ export function ReviewDialog(props: {
                   rememberName(actor);
                   const r = applyDraft({ base: props.base, draft: props.draft, actor, reason, at: nowUtc(), markReviewed: props.markReviewed });
                   if (!r.ok) setIssues(r.issues);
-                  else props.onApplyAndDownload!(r.value);
+                  else props.onApplyAndDownload!(r.value, { actor: actor.trim(), reason: reason.trim() });
                 }}
               >
                 Apply &amp; download PROJECT.md

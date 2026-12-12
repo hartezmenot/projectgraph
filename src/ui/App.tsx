@@ -357,6 +357,45 @@ export function App() {
       : `Could not save the request (${r.error}). Use Copy node for chat instead.`;
   }
 
+  /**
+   * Approval wake-up signal (ADR-038): on Apply, write proposals/approvals/approval-rev<N>-*.md
+   * through the retained folder handle so a waiting agent shell (wait-approval.mjs)
+   * wakes with the decision. Without a handle this is a no-op — the PROJECT.md download
+   * itself is the signal the wait script detects, with no second download forced.
+   */
+  async function writeApprovalSignal(doc: ProjectDocument, info: { actor: string; reason: string }): Promise<void> {
+    const dir = proposalsDirRef.current as { getDirectoryHandle?: (n: string, o?: { create?: boolean }) => Promise<unknown> } | null;
+    if (!dir || typeof dir.getDirectoryHandle !== 'function') return;
+    try {
+      const sub = (await dir.getDirectoryHandle('approvals', { create: true })) as {
+        getFileHandle: (n: string, o?: { create?: boolean }) => Promise<{ createWritable: () => Promise<{ write: (t: string) => Promise<void>; close: () => Promise<void> }> }>;
+      };
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*$/, '').replace('T', '-');
+      const filename = `approval-rev${doc.project.revision}-${stamp}.md`;
+      const changed = doc.project.history.at(-1)?.changedNodeIds ?? [];
+      const text = [
+        '# ProjectGraph approval',
+        '',
+        `Approved revision: ${doc.project.revision}`,
+        `Actor: ${info.actor}`,
+        `Reason: ${info.reason}`,
+        `At: ${nowUtc()}`,
+        `Changed nodes: ${changed.join(', ') || '(project-level)'}`,
+        `Project: ${doc.project.id} · sourceRef ${doc.project.sourceRef}`,
+        '',
+        'Agent: verify PROJECT.md on disk has reached this revision before implementing. Then update proposals/agent-activity.md as you start (Node/step/touched), and the editor will zoom to your current node.',
+        '',
+      ].join('\n');
+      const fh = await sub.getFileHandle(filename, { create: true });
+      const writable = await fh.createWritable();
+      await writable.write(text);
+      await writable.close();
+      dispatch({ type: 'notice', notice: `Approval signal saved for the waiting agent (proposals/approvals/${filename}).` });
+    } catch {
+      // No signal written; the wait script also detects the PROJECT.md download/revision.
+    }
+  }
+
   /** Single-node scope approve into the draft, then straight to Review & Apply (ADR-036). */
   function approveNodeAndReview(nodeId: string) {
     const cur = stateRef.current;
@@ -671,6 +710,7 @@ export function App() {
         clearProposalWatch();
       }}
       onApproveOptions={(g, n) => approveOptions(g, n)}
+      writeApprovalSignal={(doc, info) => writeApprovalSignal(doc, info)}
     />
   );
 
@@ -825,7 +865,31 @@ function Workspace(props: WorkspaceProps) {
   const [viewportOpen, setViewportOpen] = useState(false);
   const visible = useMemo(() => visibleNodeIds(p, statuses, filters), [p, statuses, filters]);
   const onViewport = useCallback((v: Viewport) => dispatch({ type: 'set-viewport', viewport: v }), [dispatch]);
-  const controls = useGraphControls(visible, onViewport);
+  const controls = useGraphControls(visible, onViewport, p.nodes);
+  // Zoom to the agent's current node when live activity moves (ADR-038), and to the
+  // first changed node right after an Apply — visual only, saved viewport untouched.
+  const prevActivityNodeRef = useRef<string | null>(null);
+  useEffect(() => {
+    const nid = props.activity?.nodeId;
+    if (props.activityLive && nid && nid !== prevActivityNodeRef.current && p.nodes.some((n) => n.id === nid)) {
+      prevActivityNodeRef.current = nid;
+      onSelect(nid);
+      controls.focusNode(nid);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.activity?.nodeId, props.activityLive]);
+  const prevRevisionRef = useRef(base.project.revision);
+  useEffect(() => {
+    if (base.project.revision !== prevRevisionRef.current) {
+      prevRevisionRef.current = base.project.revision;
+      const changed = base.project.history.at(-1)?.changedNodeIds?.[0];
+      if (changed && p.nodes.some((n) => n.id === changed)) {
+        onSelect(changed);
+        controls.focusNode(changed);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [base.project.revision]);
   const selected = p.nodes.find((n) => n.id === state.selectedId) ?? null;
   const setProject = (proj: Project) => dispatch({ type: 'set-project', project: proj });
   const onSelect = useCallback((id: string | null) => dispatch({ type: 'select', id }), [dispatch]);
@@ -874,7 +938,14 @@ function Workspace(props: WorkspaceProps) {
           <strong>{props.activityLive ? '● LIVE agent activity' : 'Agent activity snapshot'}</strong>
           {props.activity.status && <span className="state-pill">{props.activity.status}</span>}
           {props.activity.nodeId && p.nodes.some((n) => n.id === props.activity!.nodeId) ? (
-            <button type="button" className="link" onClick={() => onSelect(props.activity!.nodeId!)}>
+            <button
+              type="button"
+              className="link"
+              onClick={() => {
+                onSelect(props.activity!.nodeId!);
+                controls.focusNode(props.activity!.nodeId!);
+              }}
+            >
               {p.nodes.find((n) => n.id === props.activity!.nodeId)?.title} ({props.activity.nodeId})
             </button>
           ) : props.activity.nodeId ? (
@@ -1079,6 +1150,7 @@ function Dialogs(props: {
   onClearPending: () => void;
   onProjectSwitched: () => void;
   onApproveOptions: (groupIds: string[], notes: Record<string, string>) => void;
+  writeApprovalSignal: (doc: ProjectDocument, info: { actor: string; reason: string }) => Promise<void>;
 }) {
   const { dialog, close, state, dispatch, setDialog } = props;
   const base = state.base;
@@ -1133,12 +1205,14 @@ function Dialogs(props: {
           markReviewed={state.markReviewed}
           onCancel={close}
           onDiscard={() => setDialog({ kind: 'discard-confirm' })}
-          onApplied={(doc) => {
+          onApplied={(doc, info) => {
             dispatch({ type: 'applied', doc });
+            void props.writeApprovalSignal(doc, info);
             close();
           }}
-          onApplyAndDownload={(doc) => {
+          onApplyAndDownload={(doc, info) => {
             dispatch({ type: 'applied', doc });
+            void props.writeApprovalSignal(doc, info);
             // exportProject opens the copy-manually fallback itself on failure.
             if (props.exportProject(doc)) close();
           }}

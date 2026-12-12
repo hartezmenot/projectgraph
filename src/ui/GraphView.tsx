@@ -214,7 +214,7 @@ export function GraphView(props: GraphViewProps) {
 }
 
 /** Toolbar actions that need the React Flow instance. Render inside ReactFlowProvider. */
-export function useGraphControls(visibleIds: Set<string>, onViewport: (v: Viewport) => void) {
+export function useGraphControls(visibleIds: Set<string>, onViewport: (v: Viewport) => void, nodes: readonly GraphNode[] = []) {
   const rf = useReactFlow();
   const after = (p: unknown) => Promise.resolve(p).then(() => onViewport(toDomainViewport(rf.getViewport())));
   return {
@@ -222,5 +222,12 @@ export function useGraphControls(visibleIds: Set<string>, onViewport: (v: Viewpo
     zoomOut: () => after(rf.zoomOut({ duration: 0 })),
     fit: () => after(rf.fitView({ nodes: [...visibleIds].map((id) => ({ id })), padding: 0.2, duration: 0 })),
     setViewport: (v: Viewport) => after(rf.setViewport(v, { duration: 0 })),
+    /** Centre one node in the canvas (visual only — does not dirty the draft). */
+    focusNode: (id: string) => {
+      const n = nodes.find((x) => x.id === id);
+      if (!n) return;
+      const zoom = Math.min(1.2, Math.max(rf.getZoom(), 0.85));
+      void rf.setCenter(n.position.x + 105, n.position.y + 55, { zoom, duration: 0 });
+    },
   };
 }

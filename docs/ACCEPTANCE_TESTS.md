@@ -146,6 +146,10 @@ Selecting a node and sending an instruction from the inspector's Ask box produce
 
 A node description containing a valid `pg-preview` fence makes **Screens…** available; the dialog renders tabs/panels/buttons/inputs from the validated spec only (broken JSON, unknown kinds, invalid/duplicate element ids, and out-of-canvas geometry are sanitized or dropped — unit evidence in `tests/unit/opening.test.ts`). Clicking an element mapped to a node marks it picked and selects that node behind the dialog; **Ask agent about this** closes to the node with the Ask-the-agent textarea focused. Element status dots reflect mapped nodes' live derived statuses. No author SVG/HTML/script from descriptions is ever inserted into the DOM (AT15 discipline preserved).
 
+## AT31 — approval wake-up shell + zoom-to-current-node (ADR-038)
+
+`wait-approval.mjs` integration (manual): started against a temp project at revision 0 with a 12s timeout, a revision bump to 1 during the wait exits 0 printing the approved revision and the verify-then-implement instruction; with no bump it exits 2 at timeout. Editor side: Apply writes `proposals/approvals/approval-rev<N>-*.md` only when a retained folder handle exists (native picker flow — not automatable in e2e, recorded as such); without a handle the PROJECT.md download revision is the signal and no second download is forced. After Apply the canvas centres the first changed node; when live activity's node changes (folder-open flow) the graph selects + centres it without dirtying the draft (visual setCenter only). Snapshot activity (opener) focuses via its node button.
+
 ## Required evidence per result
 
 Test ID; UTC timestamp; actual source commit or snapshot; build checksum; OS/browser/runtime as applicable; command or reproducible actions; expected/actual result; pass/fail/blocked/not-run; log/screenshot/output location; tester; known limitations. Screenshots supplement assertions and downloaded file inspection, not replace them.
