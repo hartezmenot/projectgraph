@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="1000" height="560" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">Storyboard: agent coding fullscreen, graph tile opens left, you tick and approve with a note, the waiting shell wakes the agent, and the graph zooms to the current node</title>
+  <desc id="desc">One 10-second loop. First the agent CLI fills the screen. Then its tile slides right and the ProjectGraph graph tile opens on the left. A cursor ticks Option A, clicks Approve, types the note start Settings first, and sends. The right terminal shows the approval-wait shell, then processing starts again as the graph zooms to Login, and the loop resets.</desc>
+  <defs>
+    <marker id="arrG" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#15803d"/></marker>
+  </defs>
+  <rect x="1" y="1" width="998" height="558" rx="16" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+
+  <!-- ===== SPLIT SCENE (slides in, stays for approval + wake) ===== -->
+  <g opacity="0">
+    <animate attributeName="opacity" values="0;0;1;1;1;0" keyTimes="0;0.18;0.34;0.92;0.97;1" calcMode="discrete" dur="10s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="-70 0;-70 0;0 0;0 0;-70 0" keyTimes="0;0.18;0.34;0.92;1" dur="10s" repeatCount="indefinite"/>
+    <!-- left graph tile -->
+    <rect x="40" y="70" width="440" height="390" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+    <rect x="40" y="70" width="440" height="42" rx="14" fill="#0f172a"/>
+    <rect x="40" y="96" width="440" height="16" fill="#0f172a"/>
+    <text x="62" y="97" font-size="15" font-weight="700" fill="#ffffff">ProjectGraph — graph mode</text>
+    <g transform="translate(150 252)">
+      <g transform="translate(-150 -252)">
+        <animateTransform attributeName="transform" type="scale" additive="sum" values="1;1;1;1.14;1" keyTimes="0;0.8;0.92;0.97;1" dur="10s" repeatCount="indefinite"/>
+        <rect x="65" y="135" width="170" height="52" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+        <text x="78" y="156" font-size="10" fill="#92400e">GROUP</text>
+        <text x="78" y="173" font-size="15" font-weight="700" fill="#0f172a">Settings</text>
+        <line x1="150" y1="187" x2="145" y2="222" stroke="#64748b" stroke-width="2"/>
+        <rect x="65" y="225" width="160" height="54" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+        <text x="78" y="246" font-size="10" fill="#1d4ed8">FEATURE · APPROVED</text>
+        <text x="78" y="263" font-size="15" font-weight="700" fill="#0f172a">Login</text>
+        <text x="78" y="274" font-size="10.5" font-weight="600" fill="#2563eb">● in progress — zoomed</text>
+        <rect x="255" y="225" width="160" height="54" rx="10" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+        <text x="268" y="246" font-size="10" fill="#92400e">FEATURE · APPROVED</text>
+        <text x="268" y="263" font-size="15" font-weight="700" fill="#0f172a">Logout</text>
+        <text x="268" y="274" font-size="10.5" font-weight="600" fill="#b45309">● blocked on Login</text>
+      </g>
+    </g>
+    <!-- option row: checkbox + tick -->
+    <rect x="65" y="300" width="190" height="38" rx="19" fill="#ffffff" stroke="#7e22ce" stroke-width="2"/>
+    <rect x="80" y="311" width="17" height="17" rx="4" fill="#ffffff" stroke="#7e22ce" stroke-width="2"/>
+    <path d="M 84 320 l 4 4 l 7 -8" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round" opacity="0">
+      <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.5;0.52;0.92;1" calcMode="discrete" dur="10s" repeatCount="indefinite"/>
+    </path>
+    <text x="106" y="324" font-size="14" font-weight="600" fill="#0f172a">Option A</text>
+    <!-- approve button -->
+    <rect x="270" y="300" width="145" height="38" rx="9" fill="#e2e8f0">
+      <animate attributeName="fill" values="#e2e8f0;#e2e8f0;#15803d;#15803d;#e2e8f0" keyTimes="0;0.62;0.65;0.92;1" calcMode="discrete" dur="10s" repeatCount="indefinite"/>
+    </rect>
+    <text x="342" y="324" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">Approve ticked</text>
+    <!-- note bar + send -->
+    <rect x="65" y="352" width="265" height="38" rx="9" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+    <text x="78" y="376" font-size="13" fill="#334155" opacity="0">start Settings first…<animate attributeName="opacity" values="0;0;0;1;1;0" keyTimes="0;0.62;0.65;0.8;0.92;1" calcMode="discrete" dur="10s" repeatCount="indefinite"/></text>
+    <rect x="340" y="352" width="75" height="38" rx="9" fill="#15803d"/>
+    <text x="377" y="376" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Send</text>
+    <text x="62" y="414" font-size="11.5" fill="#64748b">click a part to pick its node · graph changes first</text>
+    <text x="62" y="432" font-size="11.5" fill="#64748b">nothing implements until you accept</text>
+    <!-- cursor travelling the clicks -->
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="300 250;300 250;88 319;342 319;377 371;377 371" keyTimes="0;0.4;0.5;0.65;0.8;1" calcMode="discrete" dur="10s" repeatCount="indefinite"/>
+      <circle r="11" fill="#ffffff" stroke="#0f172a" stroke-width="2.5" opacity="0.92"/>
+      <circle r="3.5" fill="#0f172a"/>
+    </g>
+    <!-- center boom check -->
+    <g opacity="0">
+      <animate attributeName="opacity" values="0;0;0;1;0" keyTimes="0;0.8;0.9;0.97;1" calcMode="discrete" dur="10s" repeatCount="indefinite"/>
+      <circle cx="500" cy="265" r="20" fill="#15803d" stroke="#ffffff" stroke-width="3"/>
+      <path d="M 491 265 l 6 6 l 12 -12" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <line x1="488" y1="265" x2="514" y2="265" stroke="#15803d" stroke-width="3" marker-end="url(#arrG)"/>
+    <!-- right agent tile -->
+    <rect x="520" y="70" width="440" height="390" rx="14" fill="#0f172a"/>
+    <circle cx="546" cy="91" r="6" fill="#f87171"/><circle cx="568" cy="91" r="6" fill="#facc15"/><circle cx="590" cy="91" r="6" fill="#4ade80"/>
+    <text x="610" y="96" font-size="15" font-weight="700" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace">Agent CLI — text mode</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14.5">
+      <text x="546" y="150" fill="#e2e8f0"><tspan fill="#4ade80">$</tspan> opencode "add profile page"</text>
+      <text x="546" y="182" fill="#a5f3fc">&gt; brainstorm: 2 options in graph</text>
+      <text x="546" y="214" fill="#fbbf24" opacity="0">$ wait-approval …<animate attributeName="opacity" values="1;1;1;0;0;1" keyTimes="0;0.34;0.8;0.92;0.97;1" calcMode="discrete" dur="10s" repeatCount="indefinite"/></text>
+      <text x="546" y="246" fill="#ffffff" font-weight="700">● implementing: Login (login)</text>
+      <text x="546" y="278" fill="#e2e8f0">  edit src/auth/login.ts</text>
+      <text x="546" y="310" fill="#e2e8f0">  test: login flow …</text>
+      <text x="546" y="342" fill="#fbbf24">→ Settings first, then Logout</text>
+      <text x="546" y="374" fill="#4ade80">✓ done only with evidence + your review</text>
+    </g>
+    <text x="546" y="420" font-size="11.5" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace">same work as the graph — text lines, not rectangles</text>
+    <text x="546" y="440" font-size="11.5" fill="#94a3b8" font-family="ui-monospace, Menlo, monospace">(the shell line above is the approval waiting)</text>
+  </g>
+
+  <!-- ===== FULLSCREEN AGENT (start + loop reset) ===== -->
+  <g>
+    <animate attributeName="opacity" values="1;1;0;0;0;1" keyTimes="0;0.18;0.34;0.92;0.97;1" calcMode="discrete" dur="10s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;0 0;300 26;300 26;0 0" keyTimes="0;0.18;0.34;0.92;1" dur="10s" repeatCount="indefinite"/>
+    <rect x="180" y="90" width="640" height="330" rx="14" fill="#0f172a"/>
+    <circle cx="206" cy="116" r="6" fill="#f87171"/><circle cx="228" cy="116" r="6" fill="#facc15"/><circle cx="250" cy="116" r="6" fill="#4ade80"/>
+    <text x="270" y="121" font-size="15" font-weight="700" fill="#e2e8f0" font-family="ui-monospace, Menlo, monospace">Agent CLI — fullscreen</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15">
+      <text x="210" y="168" fill="#e2e8f0"><tspan fill="#4ade80">$</tspan> opencode "add profile page"</text>
+      <text x="210" y="202" fill="#a5f3fc">&gt; brainstorming in ProjectGraph first…</text>
+      <text x="210" y="236" fill="#e2e8f0">&gt; options A/B written as a proposal</text>
+      <text x="210" y="270" fill="#e2e8f0">&gt; opening the graph beside this chat…</text>
+      <text x="210" y="304" fill="#94a3b8">  (no code yet — scope approval comes first)</text>
+      <text x="210" y="338" fill="#fbbf24">● waiting for you in the graph ▌</text>
+    </g>
+  </g>
+
+  <text x="500" y="500" text-anchor="middle" font-size="13.5" fill="#475569">One loop: prompt → graph opens left → tick + approve + note → shell wakes → zoom to the work → repeat.</text>
+  <text x="500" y="522" text-anchor="middle" font-size="12" fill="#64748b">Approval is only for brainstorming scope. During implementation ProjectGraph shows where the agent is — it does not gate every step.</text>
+</svg>
