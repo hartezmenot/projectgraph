@@ -125,6 +125,8 @@ table.node-list tr.selected { background: var(--progress-bg); }
    glance, distinct from uncertain (dashed) and from any status colour (ADR-028). */
 .pg-node.scope-proposed { border-style: dotted; background: #f1f5f9; color: #475569; }
 .approve-list { max-height: 40vh; overflow-y: auto; }
+.insp-primary { margin: 8px 0; }
+.discovery-details summary { cursor: pointer; font-weight: 600; margin: 10px 0; }
 .pg-node.selected { box-shadow: 0 0 0 3px var(--focus); }
 .pg-node-kind { text-transform: uppercase; font-size: 10px; letter-spacing: 0.04em; opacity: 0.85; }
 .pg-node-title { font-weight: 700; font-size: 14px; margin: 2px 0; color: var(--ink); overflow-wrap: anywhere; }

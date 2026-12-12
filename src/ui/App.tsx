@@ -16,7 +16,8 @@ import { diffNewKeys, isProposalPath, pickDroppedFile, proposalKey, proposalQueu
 import { copyTextToClipboard } from '../platform/clipboard';
 import { formatNodeForChat } from '../platform/clipboardText';
 import { previewsInProject } from '../platform/screenPreview';
-import { addEdge, approveProposedDescendants, approveProposedLeaves, deleteEdge, deleteNode, freePosition, moveNode, proposedLeaves } from '../state/edits';
+import { appendDecisionNote, isOptionApproved, optionGroupsOf } from '../platform/options';
+import { addEdge, approveProposedDescendants, approveProposedLeaves, deleteEdge, deleteNode, freePosition, moveNode, proposedLeaves, updateNode } from '../state/edits';
 import { hasUnexportedWork, initialState, isDirty, newProjectDocument, reducer, type Action, type AppState } from '../state/store';
 import { IssueList, issueHeadline, Modal, Field } from './common';
 import {
@@ -31,6 +32,7 @@ import {
   ProjectDetailsDialog,
   ProposalDialog,
   ReviewDialog,
+  OptionsDialog,
   ScreenPreviewDialog,
   TextFallbackDialog,
 } from './Dialogs';
@@ -54,6 +56,7 @@ type DialogState =
   | { kind: 'import-compare'; candidate: ProjectDocument; comparison: CandidateComparison }
   | { kind: 'approve-all' }
   | { kind: 'screen-preview' }
+  | { kind: 'options' }
   | {
       kind: 'proposal';
       proposal: ProjectDocument;
@@ -354,6 +357,53 @@ export function App() {
       : `Could not save the request (${r.error}). Use Copy node for chat instead.`;
   }
 
+  /** Single-node scope approve into the draft, then straight to Review & Apply (ADR-036). */
+  function approveNodeAndReview(nodeId: string) {
+    const cur = stateRef.current;
+    if (!cur.draft) return;
+    const r = updateNode(cur.draft.project, nodeId, { scope: 'approved' });
+    if (!r.ok) {
+      dispatch({ type: 'notice', notice: r.issues.map((i) => i.message).join(' ') });
+      return;
+    }
+    dispatch({ type: 'set-project', project: r.value });
+    setDialog({ kind: 'review' });
+  }
+
+  /**
+   * One-click option approval (ADR-036): approves every proposed leaf under each
+   * ticked option group, appends the human's notes to the DECIDE node's description
+   * so the choice + reasons persist in the graph, then opens Review & Apply.
+   */
+  function approveOptions(groupIds: string[], notes: Record<string, string>) {
+    const cur = stateRef.current;
+    if (!cur.draft) return;
+    let proj = cur.draft.project;
+    const titles: string[] = [];
+    for (const gid of groupIds) {
+      const r = approveProposedDescendants(proj, gid);
+      if (!r.ok) {
+        dispatch({ type: 'notice', notice: r.issues.map((i) => i.message).join(' ') });
+        return;
+      }
+      proj = r.value;
+      titles.push(proj.nodes.find((n) => n.id === gid)?.title ?? gid);
+    }
+    const decide = proj.nodes.find((n) => /^decide/i.test(n.id) || /^decide/i.test(n.title));
+    if (decide) {
+      const lines = groupIds.map((gid) => {
+        const title = proj.nodes.find((n) => n.id === gid)?.title ?? gid;
+        const note = (notes[gid] ?? '').trim();
+        return `- ${title}: ${note || 'approved (no note)'}`;
+      });
+      const r = updateNode(proj, decide.id, { description: appendDecisionNote(decide.description, `Option notes (${nowUtc()}):\n${lines.join('\n')}`) });
+      if (r.ok) proj = r.value;
+    }
+    dispatch({ type: 'set-project', project: proj });
+    dispatch({ type: 'notice', notice: `Option(s) approved into the draft: ${titles.join(', ')}. Review changes to apply — approval is not verification.` });
+    setDialog({ kind: 'review' });
+  }
+
   /** Reopens the first waiting proposal from the tray (ADR-029). */
   async function openFirstPending() {
     const [first, ...rest] = pendingProposals;
@@ -620,6 +670,7 @@ export function App() {
         setPendingProposals([]);
         clearProposalWatch();
       }}
+      onApproveOptions={(g, n) => approveOptions(g, n)}
     />
   );
 
@@ -711,6 +762,8 @@ export function App() {
           dispatch({ type: 'notice', notice: 'Group nodes marked approved in the draft. Review changes to apply — approval is not verification.' });
           setDialog({ kind: 'review' });
         }}
+        onApproveNode={(id) => approveNodeAndReview(id)}
+        onApproveOptions={(g, n) => approveOptions(g, n)}
         onDownloadProject={onDownloadProject}
       />
       {dialogs}
@@ -750,6 +803,8 @@ interface WorkspaceProps {
   activityLive: boolean;
   onSendAgentRequest: (nodeId: string, text: string) => Promise<string>;
   onApproveGroup: (groupId: string) => void;
+  onApproveNode: (nodeId: string) => void;
+  onApproveOptions: (groupIds: string[], notes: Record<string, string>) => void;
 }
 
 function Workspace(props: WorkspaceProps) {
@@ -760,6 +815,8 @@ function Workspace(props: WorkspaceProps) {
   const statuses = useMemo(() => deriveStatuses(p), [p]);
   const counts = useMemo(() => projectCounts(p, statuses), [p, statuses]);
   const screenPreviews = useMemo(() => previewsInProject(p.nodes), [p]);
+  const optionGroups = useMemo(() => optionGroupsOf(p), [p]);
+  const pendingOptions = optionGroups.filter((o) => o.leaves.some((l) => l.scope === 'proposed'));
   const [filters, setFilters] = useState<Filters>({ search: '', scope: 'all', status: 'all' });
   const [view, setView] = useState<'graph' | 'list'>('graph');
   const [connectType, setConnectType] = useState<EdgeType>('depends_on');
@@ -832,6 +889,14 @@ function Workspace(props: WorkspaceProps) {
           {props.activity.drift && !/^(none|ok|no drift|clean)$/i.test(props.activity.drift) && <span className="warn">⚠ Drift: {props.activity.drift}</span>}
           {props.activity.updated && <span className="muted">updated {props.activity.updated}</span>}
           {props.activity.next && <span className="muted">next: {props.activity.next}</span>}
+        </div>
+      )}
+      {pendingOptions.length > 0 && (
+        <div className="pending-banner" data-testid="options-banner" role="status">
+          <span>🧭 {pendingOptions.length} option(s) to choose — tick the one you like, add a note, one-click approve.</span>
+          <button type="button" className="primary" onClick={() => setDialog({ kind: 'options' })}>
+            Review options
+          </button>
         </div>
       )}
       {state.embedded && (
@@ -950,6 +1015,7 @@ function Workspace(props: WorkspaceProps) {
             onSelect={(id) => onSelect(id)}
             onSendAgentRequest={props.onSendAgentRequest}
             onApproveGroup={props.onApproveGroup}
+            onApproveNode={props.onApproveNode}
           />
         ) : (
           <aside className="inspector empty">
@@ -1012,6 +1078,7 @@ function Dialogs(props: {
   openQueuedProposal: (queue: CollectedFile[], base: ProjectDocument, draft: ProjectDocument, proposalNumber: number, proposalTotal: number) => Promise<void>;
   onClearPending: () => void;
   onProjectSwitched: () => void;
+  onApproveOptions: (groupIds: string[], notes: Record<string, string>) => void;
 }) {
   const { dialog, close, state, dispatch, setDialog } = props;
   const base = state.base;
@@ -1224,6 +1291,22 @@ function Dialogs(props: {
             dispatch({ type: 'notice', notice: `${candidates.length} proposed node(s) marked approved in the draft. Review changes to apply — approval is not verification.` });
             setDialog({ kind: 'review' });
           }}
+        />
+      );
+    }
+    case 'options': {
+      if (!draft) return null;
+      return (
+        <OptionsDialog
+          options={optionGroupsOf(draft.project).map((o) => ({
+            groupId: o.group.id,
+            title: o.group.title,
+            description: o.group.description,
+            approved: isOptionApproved(o),
+            leaves: o.leaves.map((l) => ({ id: l.id, title: l.title, kind: l.kind, scope: l.scope, criteriaCount: l.criteria.length })),
+          }))}
+          onApproveOptions={props.onApproveOptions}
+          onClose={close}
         />
       );
     }

@@ -6,6 +6,7 @@ import { classifyDroppedFiles, diffNewKeys, isProjectPath, isProposalPath, pickD
 import { layoutPreviewTiles, previewLinks } from '../../src/platform/groupPreview';
 import { hasActivity, parseAgentActivity } from '../../src/platform/agentActivity';
 import { parseScreenPreview } from '../../src/platform/screenPreview';
+import { appendDecisionNote, isOptionApproved, optionGroupsOf } from '../../src/platform/options';
 import { getRememberedName, rememberName } from '../../src/platform/rememberedName';
 import { formatAgentRequest, formatNodeForChat } from '../../src/platform/clipboardText';
 import { approveProposedDescendants, approveProposedLeaves, proposedLeaves } from '../../src/state/edits';
@@ -276,6 +277,24 @@ describe('screen preview spec parsing (ADR-035)', () => {
     expect(parseScreenPreview('plain description')).toBeNull();
     expect(parseScreenPreview('```pg-preview\n{broken\n```')).toBeNull();
     expect(parseScreenPreview('<svg onload="alert(1)"></svg>')).toBeNull();
+  });
+});
+
+describe('brainstorm options helpers (ADR-036)', () => {
+  it('finds Option groups, derives picked state, appends decision notes', () => {
+    const p = project({
+      nodes: [group('foundation'), group('option-a', { title: 'Option A — File bridge' }), group('option-b', { title: 'Option B — Server' }), leaf('a1', { scope: 'approved' }), leaf('b1', { scope: 'proposed' })],
+      edges: [
+        { id: 'e1', type: 'contains', source: 'option-a', target: 'a1' },
+        { id: 'e2', type: 'contains', source: 'option-b', target: 'b1' },
+      ],
+    });
+    const opts = optionGroupsOf(p);
+    expect(opts.map((o) => o.group.id)).toEqual(['option-a', 'option-b']);
+    expect(isOptionApproved(opts[0])).toBe(true);
+    expect(isOptionApproved(opts[1])).toBe(false);
+    expect(appendDecisionNote('Choose one.', '- Option A: liked it')).toBe('Choose one.\n- Option A: liked it');
+    expect(appendDecisionNote('', '- Option A: liked it')).toBe('- Option A: liked it');
   });
 });
 

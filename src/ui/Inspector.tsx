@@ -40,6 +40,7 @@ export interface InspectorProps {
   allStatuses?: ReadonlyMap<string, NodeStatus>;
   onSendAgentRequest?: (nodeId: string, text: string) => Promise<string>;
   onApproveGroup?: (groupId: string) => void;
+  onApproveNode?: (nodeId: string) => void;
 }
 
 interface FormState {
@@ -156,6 +157,34 @@ export function Inspector(props: InspectorProps) {
           </button>
           {copyState && <span className="muted" role="status">{copyState}</span>}
         </div>
+        <div className="row insp-primary">
+          {isGroup ? (
+            <button
+              type="button"
+              className="primary"
+              disabled={!props.onApproveGroup || proposedDescendantCount(draft, node.id) === 0}
+              onClick={() => props.onApproveGroup?.(node.id)}
+            >
+              Approve this group{proposedDescendantCount(draft, node.id) > 0 ? ` (${proposedDescendantCount(draft, node.id)})` : ''}
+            </button>
+          ) : node.scope === 'proposed' ? (
+            <button type="button" className="primary" disabled={!props.onApproveNode} onClick={() => props.onApproveNode?.(node.id)}>
+              Approve this node
+            </button>
+          ) : (
+            <span className="muted">✓ Scope approved</span>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              const el = document.getElementById('agent-instruction') as HTMLTextAreaElement | null;
+              el?.scrollIntoView({ block: 'center' });
+              el?.focus();
+            }}
+          >
+            Ask agent…
+          </button>
+        </div>
         {status && status.display !== 'verified' && status.reasons.length > 0 && (
           <p className="why" data-testid="why-not-verified">
             <strong>Why not verified yet:</strong> {status.reasons[0]}
@@ -221,8 +250,9 @@ export function Inspector(props: InspectorProps) {
           <Field label="Position y"><input inputMode="numeric" value={form.y} onChange={(e) => set('y', e.target.value)} /></Field>
         </div>
 
-        <h3>Discovery (does not affect verification)</h3>
-        <div className="row">
+        <details className="discovery-details">
+          <summary>Discovery metadata — optional, does not affect verification</summary>
+          <div className="row">
           {!isGroup && (
             <Field label="Implementation">
               <select value={form.implementation} onChange={(e) => set('implementation', e.target.value as Implementation | '')}>
@@ -254,6 +284,7 @@ export function Inspector(props: InspectorProps) {
           Last reviewed by a human: {node.lastReviewedAt ?? 'never'}
           {props.markedReviewed && ' · will be set to the apply time'}
         </p>
+        </details>
         <IssueList issues={issues} title="Not saved to draft:" />
         <div className="row">
           <button type="submit" className="primary" disabled={!formDirty}>Save to draft</button>

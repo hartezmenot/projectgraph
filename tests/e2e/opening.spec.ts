@@ -353,6 +353,43 @@ test('AT30: screen preview tabs pick their node and jump to Ask-the-agent (ADR-0
   clean();
 });
 
+test('AT30b: options tabs — tick Option A + note, one-click approve, other option stays proposed (ADR-036)', async ({ page }) => {
+  const clean = watch(page);
+  await page.goto(APP_URL);
+  await page.getByTestId('import-input').setInputFiles(resolve('.projectgraph', 'proposals', 'PROJECT.proposed.md'));
+  // Real path: proposal review first (Later keeps it waiting), accept into a draft,
+  // cancel the auto-opened Review (keep draft), then the options banner appears.
+  const proposalDlg = page.getByRole('dialog', { name: /Review proposal/ });
+  await expect(proposalDlg).toBeVisible();
+  await proposalDlg.getByRole('button', { name: 'Select non-conflicting' }).click();
+  await proposalDlg.getByRole('button', { name: 'Add selected to draft' }).click();
+  const autoReview = page.getByRole('dialog', { name: 'Review changes' });
+  await expect(autoReview).toBeVisible();
+  await autoReview.getByRole('button', { name: 'Cancel (keep draft)' }).click();
+  await expect(page.getByTestId('options-banner')).toBeVisible();
+  await page.getByRole('button', { name: 'Review options' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Choose an option' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel(/I like this option/).check();
+  await dialog.getByLabel(/Notes for Option A/).fill('I like the phone snapshot part');
+  await dialog.getByRole('button', { name: /Approve ticked options/ }).click();
+  const review = page.getByRole('dialog', { name: 'Review changes' });
+  await expect(review).toBeVisible();
+  await review.getByLabel('Your name (person applying)').fill('AT30 Tester');
+  await review.getByLabel('Reason for this change').fill('Picked Option A');
+  await review.getByRole('button', { name: 'Apply', exact: true }).click();
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download PROJECT.md' }).click()]);
+  const out = join(mkdtempSync(join(tmpdir(), 'pg-at30b-')), 'PROJECT.md');
+  await dl.saveAs(out);
+  const applied = JSON.parse(readFileSync(out, 'utf8').match(/```json\r?\n([\s\S]*?)\r?\n```/)![1]);
+  const byId = Object.fromEntries(applied.nodes.map((n: { id: string }) => [n.id, n]));
+  expect(byId['session-presence'].scope).toBe('approved');
+  expect(byId['dashboard-tree'].scope).toBe('approved');
+  expect(byId['lan-companion-server'].scope).toBe('proposed');
+  expect(byId['decide-monitoring'].description).toContain('I like the phone snapshot part');
+  clean();
+});
+
 test('AT25e: selecting a group shows the lite SVG preview of its children (ADR-030)', async ({ page }) => {
   const clean = watch(page);
   await page.goto(APP_URL);

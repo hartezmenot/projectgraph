@@ -247,6 +247,92 @@ export function ScreenPreviewDialog(props: {
   );
 }
 
+// ---------------- Brainstorm options (ADR-036) ----------------
+
+export interface OptionView {
+  groupId: string;
+  title: string;
+  description: string;
+  approved: boolean;
+  leaves: { id: string; title: string; kind: string; scope: string; criteriaCount: number }[];
+}
+
+export function OptionsDialog(props: {
+  options: OptionView[];
+  onApproveOptions: (groupIds: string[], notes: Record<string, string>) => void;
+  onClose: () => void;
+}) {
+  const [tabIdx, setTabIdx] = useState(0);
+  const [ticked, setTicked] = useState<Set<string>>(() => new Set(props.options.filter((o) => o.approved).map((o) => o.groupId)));
+  const [notes, setNotes] = useState<Record<string, string>>({});
+  const current = props.options[Math.min(tabIdx, props.options.length - 1)];
+  if (!current) return null;
+  const shortTitle = current.title.split('—')[0].trim();
+  const toggle = (id: string) =>
+    setTicked((s) => {
+      const n = new Set(s);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  return (
+    <Modal
+      title="Choose an option"
+      wide
+      onClose={props.onClose}
+      footer={
+        <div className="review-foot">
+          <div className="sticky-summary">
+            {ticked.size} option(s) ticked. Approving puts their nodes into your draft — Review &amp; Apply opens next; approval is scope only, not verification.
+          </div>
+          <div className="row">
+            <button type="button" className="primary" disabled={ticked.size === 0} onClick={() => props.onApproveOptions([...ticked], notes)}>
+              Approve ticked options ({ticked.size})
+            </button>
+            <button type="button" onClick={() => props.onApproveOptions(props.options.map((o) => o.groupId), notes)}>
+              Approve all — add every option
+            </button>
+            <button type="button" onClick={props.onClose}>
+              Later
+            </button>
+          </div>
+        </div>
+      }
+    >
+      <div className="row" role="group" aria-label="Options">
+        {props.options.map((o, i) => (
+          <button key={o.groupId} type="button" aria-pressed={i === tabIdx} className={i === tabIdx ? 'primary' : ''} onClick={() => setTabIdx(i)}>
+            {o.approved ? '✓ ' : ticked.has(o.groupId) ? '☑ ' : ''}
+            {o.title.split('—')[0].trim()}
+          </button>
+        ))}
+      </div>
+      <h3>{current.title}</h3>
+      <p className="pre">{current.description.split('```pg-preview')[0].trim()}</p>
+      <ul className="plain">
+        {current.leaves.map((l) => (
+          <li key={l.id}>
+            <span className={`badge status-${l.scope === 'approved' ? 'verified' : 'proposed'}`}>{l.scope}</span> {l.title}{' '}
+            <span className="muted">({l.id} · {l.kind} · {l.criteriaCount} criteria)</span>
+          </li>
+        ))}
+      </ul>
+      <label className="check">
+        <input type="checkbox" checked={ticked.has(current.groupId)} onChange={() => toggle(current.groupId)} /> I like this option
+      </label>
+      <Field label={`Notes for ${shortTitle}`}>
+        <textarea
+          rows={2}
+          placeholder="I like this part because… (saved into the graph when you approve)"
+          value={notes[current.groupId] ?? ''}
+          onChange={(e) => setNotes((n) => ({ ...n, [current.groupId]: e.target.value }))}
+        />
+      </Field>
+      <p className="muted">“Blocked” in this brainstorm means waiting on prerequisites/approval — not failure. Nothing here implements code; approval opens Review &amp; Apply for the graph change only.</p>
+    </Modal>
+  );
+}
+
 // ---------------- Proposal review ----------------
 
 export function ProposalDialog(props: {

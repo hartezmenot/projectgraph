@@ -53,7 +53,7 @@ The sample project through the real editor (no mockups — these are captures of
 
 ## Quick start (fastest path)
 
-Ask your coding agent to make an *openable copy*, then double-click the one visible file it creates in your project root — the project is already open:
+Ask your coding agent to make an *openable copy* — it opens it for you side-by-side (`open-opener.mjs` launches your default browser on Windows/macOS/Linux; with no GUI it tells you the exact path instead) — the project is already open:
 
 ```sh
 node check-project.mjs --project .projectgraph/PROJECT.md   # catches duplicate IDs, missing sourcePaths, stale sourceRef/opener first
