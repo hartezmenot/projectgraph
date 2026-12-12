@@ -333,6 +333,82 @@ export function OptionsDialog(props: {
   );
 }
 
+// ---------------- Note for agent (ADR-039) ----------------
+
+export function AgentNoteDialog(props: {
+  mode: 'approval' | 'standalone';
+  contextLabel?: string;
+  onSend: (note: string) => Promise<string>;
+  onCancel: () => void;
+}) {
+  const [note, setNote] = useState('');
+  const [result, setResult] = useState('');
+  const [busy, setBusy] = useState(false);
+  const approval = props.mode === 'approval';
+  const chips = approval
+    ? ['Start with the first group. ', 'Start with Settings first, then the rest. ', 'Small/risky parts last. ']
+    : ['I want to: ', 'Options matter here: ', 'Start with: '];
+  return (
+    <Modal
+      title={approval ? 'Note for the agent' : 'Brainstorm note'}
+      onClose={props.onCancel}
+      footer={
+        <div className="review-foot">
+          {result ? (
+            <div className="row">
+              <span role="status">{result}</span>
+              <button type="button" className="primary" onClick={props.onCancel}>
+                Close
+              </button>
+            </div>
+          ) : (
+            <div className="row">
+              <button
+                type="button"
+                className="primary"
+                disabled={busy || !note.trim()}
+                onClick={async () => {
+                  setBusy(true);
+                  const msg = await props.onSend(note.trim());
+                  setResult(msg);
+                  setBusy(false);
+                }}
+              >
+                {approval ? 'Send note & review approval' : 'Send brainstorm note'}
+              </button>
+              <button type="button" onClick={props.onCancel}>
+                Cancel
+              </button>
+            </div>
+          )}
+        </div>
+      }
+    >
+      <p className="muted">
+        {approval
+          ? `Picked: ${props.contextLabel ?? ''}. Where should the agent start, and what should it know? This note is saved into the graph (DECIDE node) with your approval and reaches the waiting agent at Apply.`
+          : `No chat prompt needed: write what you want to brainstorm${props.contextLabel ? ` around ${props.contextLabel}` : ''}. Sending saves it where the waiting agent reads it on wake — options in the graph come back for your approval.`}
+      </p>
+      <div className="row">
+        {chips.map((chip) => (
+          <button key={chip} type="button" onClick={() => setNote((v) => (v.endsWith(chip) ? v : v + chip))}>
+            {chip.trim()}
+          </button>
+        ))}
+      </div>
+      <Field label={approval ? 'Note for the agent — where to start / preferences' : 'What do you want to brainstorm?'}>
+        <textarea
+          id="agent-note-text"
+          rows={4}
+          placeholder={approval ? 'e.g. Start with Settings first, then Login/Logout. Keep the phone snapshot updated.' : 'e.g. I want a profile page with avatar upload. Options matter for offline vs server upload.'}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+        />
+      </Field>
+    </Modal>
+  );
+}
+
 // ---------------- Proposal review ----------------
 
 export function ProposalDialog(props: {

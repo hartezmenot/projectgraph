@@ -373,6 +373,11 @@ test('AT30b: options tabs — tick Option A + note, one-click approve, other opt
   await dialog.getByLabel(/I like this option/).check();
   await dialog.getByLabel(/Notes for Option A/).fill('I like the phone snapshot part');
   await dialog.getByRole('button', { name: /Approve ticked options/ }).click();
+  // ADR-039: after picking, a note-for-agent step opens before Review & Apply.
+  const noteDlg = page.getByRole('dialog', { name: 'Note for the agent' });
+  await expect(noteDlg).toBeVisible();
+  await noteDlg.getByLabel(/Note for the agent — where to start/).fill('Start with Settings first, then the rest.');
+  await noteDlg.getByRole('button', { name: 'Send note & review approval' }).click();
   const review = page.getByRole('dialog', { name: 'Review changes' });
   await expect(review).toBeVisible();
   await review.getByLabel('Your name (person applying)').fill('AT30 Tester');
@@ -387,6 +392,28 @@ test('AT30b: options tabs — tick Option A + note, one-click approve, other opt
   expect(byId['dashboard-tree'].scope).toBe('approved');
   expect(byId['lan-companion-server'].scope).toBe('proposed');
   expect(byId['decide-monitoring'].description).toContain('I like the phone snapshot part');
+  expect(byId['decide-monitoring'].description).toContain('Start with Settings first, then the rest.');
+  clean();
+});
+
+test('AT31b: standalone brainstorm note writes a request file without any chat prompt (ADR-039)', async ({ page }) => {
+  const clean = watch(page);
+  await page.goto(APP_URL);
+  await page.getByRole('button', { name: 'Load sample' }).click();
+  await page.getByRole('button', { name: 'Brainstorm note…' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Brainstorm note' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel('What do you want to brainstorm?').fill('I want a profile page with avatar upload');
+  const [dl] = await Promise.all([
+    page.waitForEvent('download'),
+    dialog.getByRole('button', { name: 'Send brainstorm note' }).click(),
+  ]);
+  const out = join(mkdtempSync(join(tmpdir(), 'pg-at31b-')), 'request.md');
+  await dl.saveAs(out);
+  const text = readFileSync(out, 'utf8');
+  expect(text).toContain('# Brainstorm request');
+  expect(text).toContain('I want a profile page with avatar upload');
+  expect(text).toContain('settle this request as 2+ options');
   clean();
 });
 

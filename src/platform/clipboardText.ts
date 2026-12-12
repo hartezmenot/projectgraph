@@ -48,6 +48,35 @@ export function formatNodeForChat(project: Project, nodeId: string, status?: Nod
 }
 
 /**
+ * Brainstorm-request file written from the standalone note box (ADR-039): the user
+ * invoked brainstorming with no chat prompt, typed here instead, and the waiting
+ * agent wakes reading exactly this file. No node selection is required.
+ */
+export function formatBrainstormRequest(
+  project: { id: string; title: string; revision: number; sourceRef: string } | null,
+  text: string,
+  selected?: { id: string; title: string } | null,
+): string {
+  return [
+    '# Brainstorm request',
+    '',
+    project
+      ? `Project: ${project.title} (${project.id}) · revision ${project.revision} · sourceRef ${project.sourceRef}`
+      : 'Project: (none open in the editor yet — start screen note)',
+    `Selected in editor: ${selected ? `${selected.title} (${selected.id})` : 'none picked yet'}`,
+    '',
+    "User's prompt:",
+    text.trim(),
+    '',
+    'Agent instructions (ProjectGraph brainstorm gate):',
+    '- Brainstorm GRAPH FIRST: settle this request as 2+ options in the graph where there is a real fork (Option A/B groups with tradeoffs + picking guide), or one proposed blueprint when there is no fork.',
+    '- Write/update the proposal under .projectgraph/proposals/, run check-project, regenerate + open the opener, then wait for approval again (wait-approval.mjs). Do not implement unapproved scope.',
+    '- Move this request file to proposals/agent-requests/done/ after the proposal is written.',
+    '',
+  ].join('\n');
+}
+
+/**
  * Agent-request file written from the inspector's Ask-the-agent box (ADR-033).
  * Clicking a node already selected its context; this wraps the brief plus the
  * human's typed instruction into a durable file the agent picks up on its next

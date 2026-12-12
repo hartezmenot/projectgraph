@@ -8,7 +8,7 @@ import { hasActivity, parseAgentActivity } from '../../src/platform/agentActivit
 import { parseScreenPreview } from '../../src/platform/screenPreview';
 import { appendDecisionNote, isOptionApproved, optionGroupsOf } from '../../src/platform/options';
 import { getRememberedName, rememberName } from '../../src/platform/rememberedName';
-import { formatAgentRequest, formatNodeForChat } from '../../src/platform/clipboardText';
+import { formatAgentRequest, formatBrainstormRequest, formatNodeForChat } from '../../src/platform/clipboardText';
 import { approveProposedDescendants, approveProposedLeaves, proposedLeaves } from '../../src/state/edits';
 import { group, leaf, project } from './fixtures';
 
@@ -295,6 +295,19 @@ describe('brainstorm options helpers (ADR-036)', () => {
     expect(isOptionApproved(opts[1])).toBe(false);
     expect(appendDecisionNote('Choose one.', '- Option A: liked it')).toBe('Choose one.\n- Option A: liked it');
     expect(appendDecisionNote('', '- Option A: liked it')).toBe('- Option A: liked it');
+  });
+});
+
+describe('brainstorm note request (ADR-039)', () => {
+  it('formats a no-node brainstorm prompt with graph-first option instructions', () => {
+    const text = formatBrainstormRequest(null, 'I want a profile page. Start with Settings first.');
+    expect(text).toContain('# Brainstorm request');
+    expect(text).toContain('I want a profile page. Start with Settings first.');
+    expect(text).toContain('settle this request as 2+ options');
+    expect(text).toContain('User\'s prompt:');
+    const withProject = formatBrainstormRequest({ id: 'p', title: 'P', revision: 3, sourceRef: 'abc' }, 'Hi', { id: 'login', title: 'Login' });
+    expect(withProject).toContain('revision 3');
+    expect(withProject).toContain('Login (login)');
   });
 });
 

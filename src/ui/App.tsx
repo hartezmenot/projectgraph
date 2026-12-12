@@ -14,7 +14,7 @@ import { readEmbeddedActivityText, readEmbeddedMeta, readEmbeddedProjectText } f
 import { hasActivity, parseAgentActivity, type AgentActivity } from '../platform/agentActivity';
 import { diffNewKeys, isProposalPath, pickDroppedFile, proposalKey, proposalQueueIndices } from '../platform/dropFiles';
 import { copyTextToClipboard } from '../platform/clipboard';
-import { formatNodeForChat } from '../platform/clipboardText';
+import { formatBrainstormRequest, formatNodeForChat } from '../platform/clipboardText';
 import { previewsInProject } from '../platform/screenPreview';
 import { appendDecisionNote, isOptionApproved, optionGroupsOf } from '../platform/options';
 import { addEdge, approveProposedDescendants, approveProposedLeaves, deleteEdge, deleteNode, freePosition, moveNode, proposedLeaves, updateNode } from '../state/edits';
@@ -32,6 +32,7 @@ import {
   ProjectDetailsDialog,
   ProposalDialog,
   ReviewDialog,
+  AgentNoteDialog,
   OptionsDialog,
   ScreenPreviewDialog,
   TextFallbackDialog,
@@ -57,6 +58,8 @@ type DialogState =
   | { kind: 'approve-all' }
   | { kind: 'screen-preview' }
   | { kind: 'options' }
+  | { kind: 'agent-note'; mode: 'standalone' }
+  | { kind: 'agent-note'; mode: 'approval'; groupIds: string[]; notes: Record<string, string> }
   | {
       kind: 'proposal';
       proposal: ProjectDocument;
@@ -373,6 +376,9 @@ export function App() {
       const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..*$/, '').replace('T', '-');
       const filename = `approval-rev${doc.project.revision}-${stamp}.md`;
       const changed = doc.project.history.at(-1)?.changedNodeIds ?? [];
+      const decideNode = doc.project.nodes.find((n) => /^decide/i.test(n.id) || /^decide/i.test(n.title));
+      const notesAt = decideNode ? decideNode.description.indexOf('Option notes') : -1;
+      const decideNotes = decideNode && notesAt >= 0 ? decideNode.description.slice(notesAt, notesAt + 2000) : '';
       const text = [
         '# ProjectGraph approval',
         '',
@@ -382,6 +388,7 @@ export function App() {
         `At: ${nowUtc()}`,
         `Changed nodes: ${changed.join(', ') || '(project-level)'}`,
         `Project: ${doc.project.id} · sourceRef ${doc.project.sourceRef}`,
+        ...(decideNotes ? ['', 'Human notes / start instruction (from DECIDE node):', decideNotes] : []),
         '',
         'Agent: verify PROJECT.md on disk has reached this revision before implementing. Then update proposals/agent-activity.md as you start (Node/step/touched), and the editor will zoom to your current node.',
         '',
@@ -414,7 +421,7 @@ export function App() {
    * ticked option group, appends the human's notes to the DECIDE node's description
    * so the choice + reasons persist in the graph, then opens Review & Apply.
    */
-  function approveOptions(groupIds: string[], notes: Record<string, string>) {
+  function approveOptions(groupIds: string[], notes: Record<string, string>, startNote = '') {
     const cur = stateRef.current;
     if (!cur.draft) return;
     let proj = cur.draft.project;
@@ -435,6 +442,7 @@ export function App() {
         const note = (notes[gid] ?? '').trim();
         return `- ${title}: ${note || 'approved (no note)'}`;
       });
+      if (startNote.trim()) lines.unshift(`- Start instruction: ${startNote.trim()}`);
       const r = updateNode(proj, decide.id, { description: appendDecisionNote(decide.description, `Option notes (${nowUtc()}):\n${lines.join('\n')}`) });
       if (r.ok) proj = r.value;
     }
@@ -709,8 +717,9 @@ export function App() {
         setPendingProposals([]);
         clearProposalWatch();
       }}
-      onApproveOptions={(g, n) => approveOptions(g, n)}
+      onApproveOptions={(g, n, start) => approveOptions(g, n, start)}
       writeApprovalSignal={(doc, info) => writeApprovalSignal(doc, info)}
+      onWriteRequestFile={(nodeId, text) => writeAgentRequestFile(nodeId, text)}
     />
   );
 
@@ -744,6 +753,7 @@ export function App() {
             <button type="button" className="primary" onClick={() => void onOpenFolderClick()}>
               {canPickDirectory || !isFirefox ? 'Open a project folder…' : 'Open PROJECT.md…'}
             </button>
+            <button type="button" onClick={() => setDialog({ kind: 'agent-note', mode: 'standalone' })}>Brainstorm note…</button>
             <button type="button" onClick={() => importInput.current?.click()}>Import PROJECT.md</button>
             <button type="button" onClick={() => proposalInput.current?.click()}>Review proposal (adopt existing project)…</button>
             <button type="button" onClick={() => setDialog({ kind: 'new' })}>Create project</button>
@@ -1000,6 +1010,9 @@ function Workspace(props: WorkspaceProps) {
           <button type="button" disabled={screenPreviews.length === 0} onClick={() => setDialog({ kind: 'screen-preview' })}>
             Screens{screenPreviews.length > 0 ? ` (${screenPreviews.length})` : ''}…
           </button>
+          <button type="button" onClick={() => setDialog({ kind: 'agent-note', mode: 'standalone' })}>
+            Brainstorm note…
+          </button>
           <label>
             Drag-connect as{' '}
             <select value={connectType} onChange={(e) => setConnectType(e.target.value as EdgeType)}>
@@ -1149,8 +1162,9 @@ function Dialogs(props: {
   openQueuedProposal: (queue: CollectedFile[], base: ProjectDocument, draft: ProjectDocument, proposalNumber: number, proposalTotal: number) => Promise<void>;
   onClearPending: () => void;
   onProjectSwitched: () => void;
-  onApproveOptions: (groupIds: string[], notes: Record<string, string>) => void;
+  onApproveOptions: (groupIds: string[], notes: Record<string, string>, startNote?: string) => void;
   writeApprovalSignal: (doc: ProjectDocument, info: { actor: string; reason: string }) => Promise<void>;
+  onWriteRequestFile: (nodeId: string, text: string) => Promise<string>;
 }) {
   const { dialog, close, state, dispatch, setDialog } = props;
   const base = state.base;
@@ -1379,8 +1393,41 @@ function Dialogs(props: {
             approved: isOptionApproved(o),
             leaves: o.leaves.map((l) => ({ id: l.id, title: l.title, kind: l.kind, scope: l.scope, criteriaCount: l.criteria.length })),
           }))}
-          onApproveOptions={props.onApproveOptions}
+          onApproveOptions={(g, n) => setDialog({ kind: 'agent-note', mode: 'approval', groupIds: g, notes: n })}
           onClose={close}
+        />
+      );
+    }
+    case 'agent-note': {
+      if (dialog.mode === 'approval') {
+        const titles = dialog.groupIds.map((gid) => draft?.project.nodes.find((n) => n.id === gid)?.title ?? gid).join(', ');
+        return (
+          <AgentNoteDialog
+            mode="approval"
+            contextLabel={titles}
+            onCancel={close}
+            onSend={async (note) => {
+              props.onApproveOptions(dialog.groupIds, dialog.notes, note);
+              return 'Approved — review is next.';
+            }}
+          />
+        );
+      }
+      const sel = state.selectedId ? draft?.project.nodes.find((n) => n.id === state.selectedId) : undefined;
+      return (
+        <AgentNoteDialog
+          mode="standalone"
+          contextLabel={sel ? `${sel.title} (${sel.id})` : undefined}
+          onCancel={close}
+          onSend={async (txt) => {
+            const proj = draft?.project ?? null;
+            const text = formatBrainstormRequest(
+              proj ? { id: proj.id, title: proj.title, revision: proj.revision, sourceRef: proj.sourceRef } : null,
+              txt,
+              sel ? { id: sel.id, title: sel.title } : null,
+            );
+            return props.onWriteRequestFile(sel?.id ?? 'brainstorm', text);
+          }}
         />
       );
     }
