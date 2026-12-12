@@ -145,6 +145,48 @@ export function freePosition(p: Project, start: { x: number; y: number }): { x: 
   return { x: clamp(start.x), y: clamp(start.y) };
 }
 
+/** Proposed leaves awaiting a human scope decision (bulk-approve candidate list). */
+export function proposedLeaves(p: Project): GraphNode[] {
+  return p.nodes.filter((n) => n.kind !== 'group' && n.scope === 'proposed');
+}
+
+/**
+ * Marks every proposed leaf approved IN THE DRAFT (ADR-028). Scope approval only:
+ * it verifies nothing, and the change still passes through Review & Apply like any
+ * other draft edit. Groups are already approved by construction and are untouched.
+ */
+export function approveProposedLeaves(p: Project): Result<Project> {
+  return checked({
+    ...p,
+    nodes: p.nodes.map((n) => (n.kind !== 'group' && n.scope === 'proposed' ? { ...n, scope: 'approved' as const } : n)),
+  });
+}
+
+/**
+ * Approves proposed leaves under one group (all descendants via contains) in the
+ * draft — the "pick this option" action for brainstorm option groups (ADR-033).
+ * Still draft-only and Review-&-Apply gated, exactly like bulk approve.
+ */
+export function approveProposedDescendants(p: Project, rootId: string): Result<Project> {
+  const contains = new Map<string, string[]>();
+  for (const e of p.edges) if (e.type === 'contains') contains.set(e.source, [...(contains.get(e.source) ?? []), e.target]);
+  const descendants = new Set<string>();
+  const visit = (id: string) => {
+    for (const child of contains.get(id) ?? []) {
+      if (descendants.has(child)) continue;
+      descendants.add(child);
+      visit(child);
+    }
+  };
+  visit(rootId);
+  return checked({
+    ...p,
+    nodes: p.nodes.map((n) =>
+      descendants.has(n.id) && n.kind !== 'group' && n.scope === 'proposed' ? { ...n, scope: 'approved' as const } : n,
+    ),
+  });
+}
+
 export function moveNode(p: Project, nodeId: string, x: number, y: number): Project {
   const rx = Math.max(-LIMITS.coordMax, Math.min(LIMITS.coordMax, Math.round(x)));
   const ry = Math.max(-LIMITS.coordMax, Math.min(LIMITS.coordMax, Math.round(y)));

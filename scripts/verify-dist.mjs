@@ -33,6 +33,17 @@ for (const [re, label] of checks) if (re.test(html)) errors.push(`Found ${label}
 if (!/http-equiv="Content-Security-Policy"[^>]*connect-src 'none'/.test(html)) errors.push('Offline Content-Security-Policy meta tag missing.');
 if (!/<script type="module"[^>]*>/.test(html) && !/<script>/.test(html)) errors.push('No inline script found.');
 // License compliance (ADR-024): the single file must carry the MIT license and third-party notices.
+// Openable-copy placeholder (ADR-027): the stock distribution must embed no project.
+const emb = html.match(/<script type="text\/plain" id="projectgraph-embedded-project">([\s\S]*?)<\/script>/);
+if (!emb) errors.push('Embedded-project placeholder #projectgraph-embedded-project missing.');
+else if (emb[1].trim() !== 'null') errors.push('Stock distribution must not embed a project (placeholder is not "null"); generate openable copies with scripts/make-openable.mjs instead.');
+const embMeta = html.match(/<script type="text\/plain" id="projectgraph-embedded-meta">([\s\S]*?)<\/script>/);
+if (!embMeta) errors.push('Embedded-meta placeholder #projectgraph-embedded-meta missing.');
+else if (embMeta[1].trim() !== 'null') errors.push('Stock distribution must carry no embedded-project metadata (placeholder is not "null").');
+const embAct = html.match(/<script type="text\/plain" id="projectgraph-embedded-activity">([\s\S]*?)<\/script>/);
+if (!embAct) errors.push('Embedded-activity placeholder #projectgraph-embedded-activity missing.');
+else if (embAct[1].trim() !== 'null') errors.push('Stock distribution must carry no embedded activity snapshot (placeholder is not "null").');
+
 const lic = html.match(/<script type="text\/plain" id="projectgraph-licenses">([\s\S]*?)<\/script>/);
 if (!lic) errors.push('Embedded license/notices block #projectgraph-licenses missing.');
 else {

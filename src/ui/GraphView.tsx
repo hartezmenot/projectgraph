@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   applyNodeChanges,
   Background,
@@ -27,7 +27,7 @@ const PgNodeView = memo(function PgNodeView({ data, selected }: NodeProps<PgNode
   const counts = st?.counts;
   return (
     <div
-      className={`pg-node status-${display} kind-${gn.kind}${isUncertain(gn) ? ' uncertain' : ''}${selected ? ' selected' : ''}`}
+      className={`pg-node status-${display} kind-${gn.kind}${gn.scope === 'proposed' && gn.kind !== 'group' ? ' scope-proposed' : ''}${isUncertain(gn) ? ' uncertain' : ''}${selected ? ' selected' : ''}`}
       data-testid={`node-${gn.id}`}
       title={(st?.reasons ?? []).join('\n')}
     >
@@ -70,6 +70,7 @@ export interface GraphViewProps {
   onMove: (moves: { id: string; x: number; y: number }[]) => void;
   onViewport: (v: Viewport) => void;
   onConnect: (type: EdgeType, source: string, target: string) => void;
+  onNodeDoubleClick?: (id: string) => void;
   onEdgeSelect: (edgeId: string | null) => void;
   selectedEdgeId: string | null;
 }
@@ -83,6 +84,41 @@ export function toDomainViewport(v: RFViewport): Viewport {
 export function GraphView(props: GraphViewProps) {
   const { project, statuses, visibleIds, selectedId } = props;
   const [rfNodes, setRfNodes] = useState<PgNode[]>([]);
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const rf = useReactFlow();
+
+  // Auto-fit once per loaded document when the saved viewport shows none of the
+  // nodes (adopted graphs often carry stale/agent-written viewports) — an empty
+  // canvas reads as a broken app even though the data loaded fine (ADR-031).
+  useEffect(() => {
+    const el = wrapRef.current;
+    if (!el || visibleIds.size === 0) return;
+    const vp = project.viewport;
+    const w = el.clientWidth || 1024;
+    const h = el.clientHeight || 768;
+    const minX = -vp.x / vp.zoom - 280;
+    const maxX = (-vp.x + w) / vp.zoom;
+    const minY = -vp.y / vp.zoom - 160;
+    const maxY = (-vp.y + h) / vp.zoom;
+    const visibleNodes = project.nodes.filter((n) => visibleIds.has(n.id));
+    const anyVisible = visibleNodes.some((n) => n.position.x >= minX && n.position.x <= maxX && n.position.y >= minY && n.position.y <= maxY);
+    if (anyVisible || visibleNodes.length === 0) return;
+    // Compute the fit from positions directly (no measured-node timing races) and
+    // set it only in the React Flow instance — the saved viewport stays untouched
+    // until the user actually pans/zooms, so a fresh import is not marked dirty.
+    const minNodeX = Math.min(...visibleNodes.map((n) => n.position.x));
+    const maxNodeX = Math.max(...visibleNodes.map((n) => n.position.x + (n.kind === 'group' ? 240 : 210)));
+    const minNodeY = Math.min(...visibleNodes.map((n) => n.position.y));
+    const maxNodeY = Math.max(...visibleNodes.map((n) => n.position.y + 110));
+    const boundsW = Math.max(1, maxNodeX - minNodeX);
+    const boundsH = Math.max(1, maxNodeY - minNodeY);
+    const zoom = Math.min(1, Math.max(0.1, Math.min((w - 40) / boundsW, (h - 40) / boundsH)));
+    const fitted = { x: (w - boundsW * zoom) / 2 - minNodeX * zoom, y: (h - boundsH * zoom) / 2 - minNodeY * zoom, zoom };
+    const raf = requestAnimationFrame(() => void rf.setViewport(fitted, { duration: 0 }));
+    return () => cancelAnimationFrame(raf);
+    // Mount-only by design: this GraphView remounts per loaded document (provider key).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     setRfNodes((prev) => {
@@ -144,7 +180,7 @@ export function GraphView(props: GraphViewProps) {
   );
 
   return (
-    <div className="graph-wrap" data-testid="graph">
+    <div className="graph-wrap" data-testid="graph" ref={wrapRef}>
       <ReactFlow<PgNode, Edge>
         nodes={rfNodes}
         edges={edges}
@@ -152,6 +188,7 @@ export function GraphView(props: GraphViewProps) {
         onNodesChange={onNodesChange}
         onNodeDragStop={(_e, _n, nodes) => props.onMove(nodes.map((n) => ({ id: n.id, x: n.position.x, y: n.position.y })))}
         onConnect={onConnect}
+        onNodeDoubleClick={(_e, node) => props.onNodeDoubleClick?.(node.id)}
         onEdgeClick={(_e, edge) => props.onEdgeSelect(edge.id)}
         onPaneClick={() => {
           props.onSelect(null);

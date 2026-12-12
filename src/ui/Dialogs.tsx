@@ -8,6 +8,10 @@ import { nowUtc } from '../domain/revision';
 import { ID_PATTERN, NODE_KINDS, type NodeKind, type Project, type ProjectDocument } from '../domain/types';
 import { addNode, deletionImpact, setProjectFields, slugId, takenNodeIds, uniqueIdFrom } from '../state/edits';
 import { Field, IssueList, Modal } from './common';
+import { ScreenPreviewSvg } from './ScreenPreview';
+import type { PreviewElement, NodePreview } from '../platform/screenPreview';
+import type { DisplayStatus } from '../domain/status';
+import { getRememberedName, rememberName } from '../platform/rememberedName';
 
 // ---------------- Review & apply ----------------
 
@@ -50,9 +54,11 @@ export function ReviewDialog(props: {
   onCancel: () => void;
   onDiscard: () => void;
   onApplied: (doc: ProjectDocument) => void;
+  onApplyAndDownload?: (doc: ProjectDocument) => void;
 }) {
   const diff = useMemo(() => diffDocuments(props.base, props.draft, props.markReviewed), [props.base, props.draft, props.markReviewed]);
-  const [actor, setActor] = useState('');
+  // Prefilled from the last name used in this browser (ADR-027); always editable here.
+  const [actor, setActor] = useState(() => getRememberedName());
   const [reason, setReason] = useState('');
   const [issues, setIssues] = useState<Issue[]>([]);
   const destructive = diff.items.filter((i) => i.destructive).length;
@@ -72,9 +78,9 @@ export function ReviewDialog(props: {
           <div className="row">
             <button
               type="button"
-              className="primary"
               disabled={diff.empty || !actor.trim() || !reason.trim()}
               onClick={() => {
+                rememberName(actor);
                 const r = applyDraft({ base: props.base, draft: props.draft, actor, reason, at: nowUtc(), markReviewed: props.markReviewed });
                 if (!r.ok) setIssues(r.issues);
                 else props.onApplied(r.value);
@@ -82,6 +88,21 @@ export function ReviewDialog(props: {
             >
               Apply
             </button>
+            {props.onApplyAndDownload && (
+              <button
+                type="button"
+                className="primary"
+                disabled={diff.empty || !actor.trim() || !reason.trim()}
+                onClick={() => {
+                  rememberName(actor);
+                  const r = applyDraft({ base: props.base, draft: props.draft, actor, reason, at: nowUtc(), markReviewed: props.markReviewed });
+                  if (!r.ok) setIssues(r.issues);
+                  else props.onApplyAndDownload!(r.value);
+                }}
+              >
+                Apply &amp; download PROJECT.md
+              </button>
+            )}
             <button type="button" onClick={props.onCancel}>Cancel (keep draft)</button>
             <button type="button" className="danger" disabled={diff.empty} onClick={props.onDiscard}>Discard draft…</button>
           </div>
@@ -111,6 +132,121 @@ export function ConfirmDialog(props: { title: string; children: ReactNode; confi
   );
 }
 
+// ---------------- Bulk scope approval (ADR-028) ----------------
+
+export function ApproveAllDialog(props: {
+  nodes: { id: string; title: string; kind: string }[];
+  onCancel: () => void;
+  onConfirm: () => void;
+}) {
+  return (
+    <Modal
+      title="Approve all proposed nodes?"
+      onClose={props.onCancel}
+      footer={
+        <div className="row">
+          <button type="button" className="primary" onClick={props.onConfirm}>
+            Approve {props.nodes.length} into draft
+          </button>
+          <button type="button" onClick={props.onCancel}>
+            Cancel
+          </button>
+        </div>
+      }
+    >
+      <p>
+        These {props.nodes.length} proposed feature(s)/task(s) will change scope from <strong>proposed → approved</strong> in your draft. This
+        approves them as intended work; it does <strong>not</strong> verify anything — evidence and human review are still required per node. Nothing is
+        applied until you Review &amp; Apply, where every scope change is listed.
+      </p>
+      <ul className="plain approve-list">
+        {props.nodes.map((n) => (
+          <li key={n.id}>
+            {n.title} <span className="muted">({n.id} · {n.kind})</span>
+          </li>
+        ))}
+      </ul>
+    </Modal>
+  );
+}
+
+// ---------------- Screen previews (ADR-035) ----------------
+
+export function ScreenPreviewDialog(props: {
+  screens: NodePreview[];
+  statusOf: (nodeId: string) => DisplayStatus | undefined;
+  nodeTitleOf: (nodeId: string) => string | undefined;
+  onPickNode: (nodeId: string) => void;
+  onAskNode: (nodeId: string) => void;
+  onClose: () => void;
+}) {
+  const [screenIdx, setScreenIdx] = useState(0);
+  const [picked, setPicked] = useState<PreviewElement | null>(null);
+  const screen = props.screens[Math.min(screenIdx, props.screens.length - 1)];
+  if (!screen) return null;
+  return (
+    <Modal
+      title="Screen previews"
+      wide
+      onClose={props.onClose}
+      footer={
+        <div className="review-foot">
+          {picked?.nodeId ? (
+            <div className="row">
+              <span data-testid="picked-element">
+                Picked: <strong>{picked.label}</strong> → {props.nodeTitleOf(picked.nodeId) ?? picked.nodeId} ({picked.nodeId})
+              </span>
+              <button type="button" className="primary" onClick={() => props.onAskNode(picked.nodeId!)}>
+                Ask agent about this
+              </button>
+            </div>
+          ) : (
+            <p className="muted">Click a tab, panel, or button to pick its node — then ask the agent for a change on that node. Graph first; nothing implements until you accept.</p>
+          )}
+          <div className="row">
+            <button type="button" onClick={props.onClose}>
+              Close preview
+            </button>
+          </div>
+        </div>
+      }
+    >
+      {props.screens.length > 1 && (
+        <div className="row" role="group" aria-label="Screens">
+          {props.screens.map((s, i) => (
+            <button
+              key={s.nodeId}
+              type="button"
+              aria-pressed={i === screenIdx}
+              className={i === screenIdx ? 'primary' : ''}
+              onClick={() => {
+                setScreenIdx(i);
+                setPicked(null);
+              }}
+            >
+              {s.spec.title}
+            </button>
+          ))}
+        </div>
+      )}
+      <ScreenPreviewSvg
+        spec={screen.spec}
+        statusOf={props.statusOf}
+        nodeTitleOf={props.nodeTitleOf}
+        pickedId={picked?.id}
+        onPick={(el) => {
+          setPicked(el);
+          if (el.nodeId) props.onPickNode(el.nodeId);
+        }}
+      />
+      <p className="muted">
+        Lite mock from {screen.spec.title} ({screen.nodeTitle}); the dot on each part shows its node's live status. Clicking a part selects that node behind
+        this dialog.
+      </p>
+    </Modal>
+  );
+}
+
 // ---------------- Proposal review ----------------
 
 export function ProposalDialog(props: {
@@ -118,7 +254,10 @@ export function ProposalDialog(props: {
   proposal: ProjectDocument;
   review: ProposalReview;
   firstAdoption: boolean;
+  queueLabel?: string;
+  cancelLabel?: string;
   onCancel: () => void;
+  onReject?: () => void;
   onAccept: (draft: ProjectDocument) => void;
 }) {
   const { review } = props;
@@ -164,12 +303,24 @@ export function ProposalDialog(props: {
             </button>
             <button type="button" onClick={() => setSelected(new Set(selectable.filter((i) => !i.conflict).map((i) => i.key)))}>Select non-conflicting</button>
             <button type="button" onClick={() => setSelected(new Set())}>Select none</button>
-            <button type="button" onClick={props.onCancel}>Cancel</button>
+            {props.onReject && (
+              <button type="button" className="danger" onClick={props.onReject}>
+                Reject proposal
+              </button>
+            )}
+            <button type="button" onClick={props.onCancel}>
+              {props.cancelLabel ?? 'Cancel'}
+            </button>
           </div>
-          <p className="muted">Selected items go into your draft only. Nothing is applied until you Review &amp; Apply. Agents cannot approve scope or record human reviews.</p>
+          <p className="muted">
+            Selected items go into your draft only — nothing is applied or exported until you Review &amp; Apply and Download PROJECT.md. Reject and
+            Later change nothing on disk: the proposal file stays in <code>proposals/</code> as the durable waiting copy. Agents cannot approve scope or
+            record human reviews.
+          </p>
         </div>
       }
     >
+      {props.queueLabel && <p className="notice">{props.queueLabel}. Accepting puts items in your draft and opens the next proposal; Reject removes this one from this session's waiting list (file untouched); Later keeps it waiting.</p>}
       {props.firstAdoption && <p className="notice">No project is open: this proposal will start a new project at revision 0. Accepted items become revision 1 when you apply.</p>}
       {review.notices.map((n, k) => <p key={k} className="warn">{n}</p>)}
       {review.items.length === 0 && <p>The proposal matches the current draft. Nothing to review.</p>}
@@ -397,7 +548,7 @@ export interface HandoffFormValues {
 }
 
 export function HandoffDialog(props: { selectedTitle: string | null; onDownload: (v: HandoffFormValues) => void; onCancel: () => void }) {
-  const [v, setV] = useState<HandoffFormValues>({ author: '', sessionSummary: '', actualWork: '', remainingWork: '', blockers: '', evidenceLinks: '', nextAction: '' });
+  const [v, setV] = useState<HandoffFormValues>(() => ({ author: getRememberedName(), sessionSummary: '', actualWork: '', remainingWork: '', blockers: '', evidenceLinks: '', nextAction: '' }));
   const set = (k: keyof HandoffFormValues) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setV({ ...v, [k]: e.target.value });
   return (
     <Modal
@@ -406,7 +557,7 @@ export function HandoffDialog(props: { selectedTitle: string | null; onDownload:
       onClose={props.onCancel}
       footer={
         <div className="row">
-          <button type="button" className="primary" onClick={() => props.onDownload(v)}>Download HANDOFF.md</button>
+          <button type="button" className="primary" onClick={() => { rememberName(v.author); props.onDownload(v); }}>Download HANDOFF.md</button>
           <button type="button" onClick={props.onCancel}>Cancel</button>
         </div>
       }

@@ -9,6 +9,12 @@
   <body>
     <div id="root"></div>
     <noscript>ProjectGraph needs JavaScript enabled. It runs entirely offline in this file.</noscript>
+    <!-- Openable copies (ADR-027): tooling may replace the "null" below with a JSON-encoded
+         PROJECT.md snapshot so this file opens with the project already loaded. The stock
+         distribution always ships "null"; .projectgraph/PROJECT.md remains the authority. -->
+    <script type="text/plain" id="projectgraph-embedded-project">null</script>
+    <script type="text/plain" id="projectgraph-embedded-meta">null</script>
+    <script type="text/plain" id="projectgraph-embedded-activity">null</script>
     <script type="module" src="./src/main.tsx"></script>
   </body>
 </html>

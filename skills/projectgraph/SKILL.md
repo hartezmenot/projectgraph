@@ -7,6 +7,18 @@ description: Initialize, adopt, or continue a project's ProjectGraph memory (.pr
 
 ProjectGraph is portable Markdown project memory plus an offline editor (`projectgraph.html`) that the human opens in a browser. This skill is instruction text for the coding agent the user already uses. It does not start the editor, register tools, run a CLI, or require any service. If the harness cannot discover skills, the user can ask the agent to read this file.
 
+## Installing this skill into your agent (one-time)
+
+The editor HTML works without this skill; the skill governs how the *agent* reads/writes `.projectgraph/` files. To make a harness discover it automatically, copy this whole folder (SKILL.md plus `check-project.mjs`, `make-openable.mjs`, and the `*.template.md` files) to:
+
+- OpenCode, per project: `<project>/.opencode/skills/projectgraph/`
+- OpenCode, global: `~/.config/opencode/skills/projectgraph/`
+- Claude-family harnesses: the analogous `.claude/skills/projectgraph/` locations if your harness reads them.
+
+Start a fresh agent session in the project afterwards so discovery picks it up. If your harness cannot discover skills, the human can simply ask the agent to read this file by path — everything here is plain instructions and two dependency-free Node scripts.
+
+Optional slash commands: this folder's `commands/` contains ready-made OpenCode command files (`projectgraph-adopt.md`, `projectgraph-brainstorm.md`, `projectgraph-check.md`, `projectgraph-continue.md`). Copy them to `<project>/.opencode/commands/` (per project) or `~/.config/opencode/commands/` (global) to get `/projectgraph-adopt` etc. as real commands; without them, the same names work as plain phrases the agent maps via the table below.
+
 ## 0. Choose the workflow first
 
 Find the repository root (the directory containing `.git`, or the folder the user names). Then:
@@ -20,6 +32,51 @@ Find the repository root (the directory containing `.git`, or the folder the use
 
 When unsure whether a repository is "existing", choose Adopt: it is read-only.
 
+## Command names people may use (map them; don't ask what they mean)
+
+Slash-command availability depends on the harness (OpenCode: optional files in `.opencode/commands/`, templates ship beside this skill in `commands/`). Whether or not the literal command exists, these phrases trigger these workflows:
+
+| Saying | Workflow | One-line meaning |
+|---|---|---|
+| `/projectgraph-adopt` | Adopt (§2) | Existing project, no blueprint yet: scan read-only → **proposed** blueprint + continuation for human review. ("Review" alone means the human reviewing a proposal in the editor — don't confuse the two.) |
+| `/projectgraph-brainstorm` | Brainstorm-first gate (below), then Initialize or proposal update | New idea/project/major feature: think it through *in the graph* and get scope approval **before** implementing. |
+| `/projectgraph-check` | Open-for-checking fast path | Already adopted: run checker, refresh openable copy, report waiting proposals + why-not-verified counts. Read-only toward authoritative files. |
+| `/projectgraph-continue` | Continue (§3) | Load approved blueprint + handoff, verify against the working tree, resume bounded approved work. |
+
+Colon forms (`/projectgraph:adopt`) also map to the same workflows when a harness supports them; hyphen forms are the canonical, Windows-safe filenames.
+
+## Brainstorm in ProjectGraph first — without bureaucratizing easy work
+
+**Gate:** before implementing anything that is *new scope* — a new project, a major feature/capability, an ambiguous request, or work no approved node covers — brainstorm it in the graph first and wait for the human's scope approval:
+
+1. Load the current blueprint, or start a proposal (Initialize for new, Adopt-style discovery for existing, proposal update for an existing graph).
+2. Brainstorm *in graph terms*: groups, features/tasks, draft acceptance criteria (label uncertain ones “Inferred:”), `depends_on` prerequisites, and open questions/risks as proposed nodes or tasks. This works for any domain — for an ML/training project that means dataset, training-run, and evaluation nodes with metric thresholds as criteria; there is no special mode.
+3. When the request has a real fork (two or more defensible ways), settle **options in the graph**: one proposed group per option (`Option A — …`, `Option B — …`) with its differing features/criteria and tradeoffs in descriptions, plus a proposed task like `DECIDE: pick an option` — and a short guide in the proposal narrative: “Pick the option that fits by approving its group in the editor (per-group approve); the other option stays proposed.” One option only when there is genuinely no fork — say so in the guide instead of inventing alternatives. When the request involves a screen/UI, also put a lite screen mock in the screen node's description as a `pg-preview` JSON fence (canvas ~960×600; tabs/panels/buttons/inputs as elements with short labels, each mapped via `nodeId` to the feature node that owns it — e.g. homescreen tabs Studio/Stream/Recording/Audio pointing at their feature nodes). The editor renders it as an interactive SVG (never embed raw SVG/HTML/scripts): the human clicks a part to pick its node and steer it via Ask-the-agent, before and during implementation; element status dots track the mapped nodes' live status automatically.
+4. Write `proposals/PROJECT.proposed.md` (plus `CONTINUATION.proposed.md` when adopting/refreshing understanding). Stop there: point the human at the openable copy / proposal queue. Scope approval is theirs in the editor (bulk approve exists for this).
+5. Implement only `approved` nodes after that. A proposed node is a sketch, not permission.
+
+**Exemptions — do NOT re-brainstorm or re-ask approval for:** bug fixes inside an approved node's criteria; routine implementation of an approved node; behavior-preserving refactors; tests/evidence for approved criteria; docs/typo fixes; read-only questions and exploration. Just name the governing node ID in your report. One approved blueprint covers routine work until scope actually changes — the gate is per *scope change*, not per task.
+
+**If scope expands mid-task** (you discovered a missing feature, a prerequisite isn't approved, criteria were wrong): stop expanding, propose the new node/change, and return to the gate for that piece. Finishing the already-approved piece is fine.
+
+**Waiver:** if the human explicitly says to skip the blueprint for this task (“just hack it”), obey for that task only, and record the waiver in your handoff/report — never silently bypass, and never treat a waiver as standing permission.
+
+**During implementation — visibility, not per-step approval:** approval/disapproval is for brainstorming/scope only. Once scope is approved, implement it without asking again per file or per step; ProjectGraph's job now is making the work visible and preventing drift. Keep `.projectgraph/proposals/agent-activity.md` current at every meaningful step (starting a node, touching a batch of files, hitting a blocker, finishing), in this exact line format:
+
+```markdown
+Updated: 2026-12-11T15:30:00Z
+Status: implementing
+Node: auth-login
+Step: Wiring token refresh into the session middleware
+Touched: src/auth/login.ts, tests/auth.test.ts
+Drift: none
+Next: Add the failure-path test
+```
+
+The editor polls this file when the folder was opened with a directory picker (live panel beside the graph) and shows the opener-embedded snapshot otherwise; `check-project.mjs` warns when touched files fall outside every approved node's `sourcePaths` — that warning is drift, so stop, propose the scope/path change in the graph, and only then touch the file. Never list files you did not touch, and never write `Drift: none` when you know scope grew. When your harness can open a browser, open/regenerate the openable copy at implementation start so the human watches side-by-side; otherwise give the exact path.
+
+**Ask-the-agent requests (click node → change graph first):** in the editor the human can select any node and use the inspector's “Ask the agent” box — no copy-paste of node briefs. That writes `proposals/agent-requests/request-<timestamp>-<node>.md` (directly when the folder was opened with a directory handle; otherwise the human downloads it into `proposals/agent-requests/`). At the start of Continue/Check — and whenever the human says “check” — scan that folder for unprocessed requests and process each as a graph-first task: read the brief + instruction, update/write the proposal (wire to existing nodes; never recreate what the brief says exists), then move the request file to `proposals/agent-requests/done/`. Implement code only after the human accepts the proposal in the editor — PROJECT.md revision/sourceRef advancing past the snapshot in the request is your signal on the next check. The Ctrl+C node brief remains the fallback for harnesses/environments where files can't be placed.
+
 ## Ground rules for every workflow
 
 - **Authority.** `.projectgraph/PROJECT.md` (the JSON block between `<!-- projectgraph:data:start -->` and `<!-- projectgraph:data:end -->`) is the only authoritative graph. CONTINUATION.md, HANDOFF.md, and DECISIONS.md are narratives. Never create another graph file.
@@ -29,6 +86,46 @@ When unsure whether a repository is "existing", choose Adopt: it is read-only.
 - **Never fabricate verification.** Do not create review records, do not invent reviewers, approvals, commands, results, or sourceRefs. "The file exists" is not verification. There is no `verified` value you can write; Verified is derived by the editor from evidence plus a human review.
 - **Scope belongs to the human.** Every node you create has `scope: "proposed"`. Do not change any node to `approved`. Do not delete or rename existing node IDs.
 - **Backup before replacing anything.** Before replacing HANDOFF.md, copy it unchanged to `.projectgraph/handoffs/<UTC yyyymmddThhmmssZ>-HANDOFF.md` (create-only). DECISIONS.md is append-only. Authoritative PROJECT.md and CONTINUATION.md change only through human approval (section 4).
+- **Proceed by default; do not interview the human step by step.** Routine, reversible setup/open/check choices are yours to make using the defaults in “Open for checking” — copy destination, editor location, and build-check scope included. At most **one consolidated question round per task**, and only when you are genuinely blocked by information no default covers or the next step is irreversible/canonical (deleting the original, overwriting the authoritative copy, publishing). Sequential per-step questions (“where should the copy go?” → “how should it open?” → “build or not?”) are a failure of this skill: fold them into defaults, act, and report what you chose. The human's one-word go-ahead on a summary beats four rounds of prompts.
+
+## Open for checking (the fast path, ADR-027)
+
+When the human asks you to open/check/show the project graph ("open projectgraph", "show me the blueprint", "check the graph"), do not make them open the stock editor and hunt for `.projectgraph/PROJECT.md` inside a hidden folder. Prepare an **openable copy** instead:
+
+1. Load context per Continue (section 3, step 1) first — you are embedding the *current* PROJECT.md.
+2. Run the generator beside this skill (in the release bundle: `skill/projectgraph/make-openable.mjs`; in the source repo: `scripts/make-openable.mjs`):
+
+   ```sh
+   node <path-to>/make-openable.mjs --project .projectgraph/PROJECT.md --out projectgraph-open.html
+   ```
+
+   Add `--editor <stock projectgraph.html>` when the script cannot find one from the project root. If Node is unavailable in your environment, do the equivalent yourself: copy the stock editor file and replace the text content of `<script type="text/plain" id="projectgraph-embedded-project">null</script>` with `JSON.stringify(PROJECT.md text)` with every `<` escaped as `\u003c`. Never embed into a copy that already has a payload.
+3. Tell the human, in this order: the exact path of `projectgraph-open.html` in the project root ("double-click this one file — the project is already open"), and that it is a snapshot of revision N (the editor banner repeats this). If your harness can open a browser/file, open that generated file for them; otherwise say plainly that you created the file but did not open it — never claim you opened something you did not.
+4. After the human applies changes and downloads a new PROJECT.md, regenerate the copy before the next check. Never edit PROJECT.md through the copy, hand-edit its payload, or describe the copy as the project. Deleting it is always safe; PROJECT.md remains the only authority.
+5. Fallback if generation is impossible: tell the human to open the stock `projectgraph.html` and drag the project folder (or `.projectgraph` folder) onto the page — the editor finds PROJECT.md itself. Proposals are checked the same way via **Review proposal**.
+6. If no stock editor file exists anywhere near the project but a ProjectGraph **source checkout** is available, build the editor yourself instead of asking the human to run npm: from the source root run `node scripts/setup.mjs` (it handles wrong-OS `node_modules` and filesystems that cannot symlink, e.g. NTFS mounts, by building in a temp copy and copying `dist/projectgraph.html` back), then generate the openable copy from that built file. Only ask the human to run a command when your own environment truly cannot — and then give the exact directory and command together, never a bare `npm install`.
+
+### Defaults for open/check tasks — decide these yourself, don't ask
+
+| Situation | Default: proceed without asking |
+|---|---|
+| Source sits on a slow or cross-OS mount (NTFS `/mnt`/WSL paths, exec bits or symlinks failing) and needs building/running | Copy to a native-filesystem home folder (e.g. `~/Projects/<name>`), excluding build caches (`target/`, `node_modules/`, `dist/`) but **keeping `.git` and `.projectgraph/`**; verify hidden dirs actually arrived (`ls -a`, PROJECT.md present). Afterwards exactly one working copy is canonical — say which. |
+| No editor HTML in the project | Search, in order: project root → release/bundle folder → source checkout's `dist/projectgraph.html` (build it via step 6 if needed). Generate the openable copy from that real editor. Never improvise a separate “viewer” page when the editor can be found or built. |
+| Build verification scope | Static checks always (file inventory, git status, PROJECT.md consistency, `sourcePaths` exist, `sourceRef` vs HEAD). Plus a **debug-scoped build + smoke command** (`doctor`/`--version` or equivalent) when the copy's purpose is proving it runs. Full test suites only when the human asked for tests or the change's risk warrants it. |
+| Long or irreversible steps (delete original, overwrite canonical files, publish, multi-minute full builds beyond the default smoke scope) | One consolidated summary of what you are about to do + a single confirmation. Everything reversible and routine: just do it and report. |
+| Adopted graph where everything is `proposed` | The human can bulk-approve scope in the editor (**Approve all proposed…**, into the draft, still gated by Review & Apply). You never approve scope yourself in a proposal — mention the editor action when the human seems stuck approving one-by-one. |
+| Human pastes a copied node brief into chat | Treat it as the bounded task: node ID, revision, and sourceRef are in the brief. Read PROJECT.md at that revision, make the requested wiring/edit as a proposal (or evidence for checks you actually ran), and never recreate a node the brief says already exists. |
+| Proposals waiting for the human | They wait in the editor tray and as files in `proposals/` — no export needed to wait or reject. Reject is session-only and never deletes the file; only the human deletes unwanted proposal files. Never describe a proposal as applied/approved until the human's Review & Apply + Download has happened. |
+
+### Run the pre-check before generating an opener
+
+Before `make-openable`, run the read-only checker that sits beside this skill (`check-project.mjs`; source repo: `scripts/check-project.mjs`):
+
+```sh
+node check-project.mjs --project .projectgraph/PROJECT.md   # add --json for machine-readable output
+```
+
+It reports duplicate IDs, broken references, cycles, unsupported `schemaVersion`, missing `sourcePaths`, `sourceRef` vs git HEAD/dirty tree, and stale openable copies — with exact locations (e.g. `evidence[56].id duplicates evidence[22].id`). On FAIL (exit 1): quote the exact item to the human, fix it if they authorize a repair (renaming a duplicated later record that nothing references is the usual case), and re-run until clean — never generate an opener from a failing file without saying plainly that the file itself is invalid and where. “Unsupported / wrong file” without a location is not an acceptable report. The checker is a pre-check: strict validation remains the editor's verdict when the file opens.
 
 ## Templates
 

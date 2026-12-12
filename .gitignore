@@ -17,3 +17,7 @@ Thumbs.db
 /projectgraph-v0.1-spec-pack/
 # Local tool index data (unrelated to ProjectGraph)
 /.lain/
+# Generated openable copies and setup probes (regenerable snapshots, never source)
+projectgraph-open.html
+.pg-setup-probe
+*.tsbuildinfo

@@ -1,0 +1,6 @@
+---
+description: Brainstorm in ProjectGraph before implementing — blueprint proposal first, code after approval
+---
+Use the projectgraph skill (`.opencode/skills/projectgraph/SKILL.md` in this project, or `~/.config/opencode/skills/projectgraph/SKILL.md` globally) and follow its brainstorm-first gate: load the current blueprint if one exists (otherwise Initialize/Adopt-style discovery), then brainstorm the request in graph terms — groups, features/tasks, draft acceptance criteria, dependencies, open questions/risks. Where there is a real fork, settle 2+ options in the graph as proposed Option A/B groups with tradeoffs in their descriptions, a DECIDE task, and a short picking guide in the proposal narrative ("approve the group that fits"). Write the result as a proposal under `.projectgraph/proposals/`, run check-project, and stop there: point me at the openable copy / waiting tray so I can click nodes, ask for changes in the editor's Ask-the-agent box, review, and approve scope. Do NOT implement unapproved scope, and do not recreate nodes that already exist — wire to them. Routine work inside already-approved nodes is exempt from this gate; if my request is that, say which approved node governs it and proceed.
+
+What to brainstorm: $ARGUMENTS

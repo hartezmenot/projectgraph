@@ -53,8 +53,9 @@ async function addNode(page: Page, kind: string, title: string) {
 }
 
 async function applyDraft(page: Page, reason: string) {
-  await page.getByRole('button', { name: 'Review changes' }).click();
   const dlg = page.getByRole('dialog', { name: 'Review changes' });
+  // ADR-030: after proposal acceptance the Review dialog may already be open.
+  if (!(await dlg.isVisible())) await page.getByRole('button', { name: 'Review changes' }).click();
   await dlg.getByLabel('Your name (person applying)').fill('E2E Tester');
   await dlg.getByLabel('Reason for this change').fill(reason);
   await dlg.getByRole('button', { name: 'Apply', exact: true }).click();

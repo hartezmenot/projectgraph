@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { Issue } from '../document/envelope';
-import type { NodeStatus } from '../domain/status';
+import { STATUS_LABEL, type NodeStatus } from '../domain/status';
+import { layoutPreviewTiles, previewLinks, STATUS_TILE_COLORS, truncateLabel } from '../platform/groupPreview';
 import { nowUtc } from '../domain/revision';
 import {
   CONFIDENCES,
@@ -21,6 +22,9 @@ import {
 } from '../domain/types';
 import { addEdge, addEvidence, addReview, bindingBlocker, updateNode, verifyCoverage } from '../state/edits';
 import { Field, IssueList, StatusBadge } from './common';
+import { getRememberedName, rememberName } from '../platform/rememberedName';
+import { copyTextToClipboard } from '../platform/clipboard';
+import { formatAgentRequest, formatNodeForChat } from '../platform/clipboardText';
 
 export interface InspectorProps {
   base: Project | null;
@@ -33,6 +37,9 @@ export interface InspectorProps {
   onRequestDelete: () => void;
   onRequestDeleteEdge: (edgeId: string) => void;
   onSelect: (id: string) => void;
+  allStatuses?: ReadonlyMap<string, NodeStatus>;
+  onSendAgentRequest?: (nodeId: string, text: string) => Promise<string>;
+  onApproveGroup?: (groupId: string) => void;
 }
 
 interface FormState {
@@ -76,6 +83,7 @@ export function Inspector(props: InspectorProps) {
   const isGroup = node.kind === 'group';
   const [form, setForm] = useState<FormState>(() => toForm(node));
   const [issues, setIssues] = useState<Issue[]>([]);
+  const [copyState, setCopyState] = useState('');
   useEffect(() => {
     setForm(toForm(node));
     setIssues([]);
@@ -136,12 +144,32 @@ export function Inspector(props: InspectorProps) {
         <h2>{node.title}</h2>
         {status && <StatusBadge status={status.display} />}
         {!isGroup && <div className="muted">Underlying workflow: {node.workflow} · scope: {node.scope}</div>}
+        <div className="row">
+          <button
+            type="button"
+            onClick={async () => {
+              const ok = await copyTextToClipboard(formatNodeForChat(draft, node.id, status));
+              setCopyState(ok ? 'Copied — paste into your agent chat with your instruction.' : 'Copy failed in this browser — clipboard permission denied.');
+            }}
+          >
+            Copy node for chat
+          </button>
+          {copyState && <span className="muted" role="status">{copyState}</span>}
+        </div>
+        {status && status.display !== 'verified' && status.reasons.length > 0 && (
+          <p className="why" data-testid="why-not-verified">
+            <strong>Why not verified yet:</strong> {status.reasons[0]}
+          </p>
+        )}
         {status && status.reasons.length > 0 && (
           <ul className="reasons">
             {status.reasons.map((r, k) => <li key={k}>{r}</li>)}
           </ul>
         )}
+        {isGroup && <GroupPreview node={node} draft={draft} statuses={props.allStatuses} onApproveGroup={props.onApproveGroup} />}
       </div>
+
+      {props.onSendAgentRequest && <AskAgentBox node={node} draft={draft} status={status} onSend={props.onSendAgentRequest} />}
 
       <form
         className="insp-section"
@@ -151,7 +179,7 @@ export function Inspector(props: InspectorProps) {
         }}
       >
         <h3>Definition</h3>
-        <Field label="Title"><input value={form.title} maxLength={120} onChange={(e) => set('title', e.target.value)} /></Field>
+        <Field label="Title"><input id="inspector-title" value={form.title} maxLength={120} onChange={(e) => set('title', e.target.value)} /></Field>
         <Field label="Description"><textarea rows={3} value={form.description} onChange={(e) => set('description', e.target.value)} /></Field>
         {!isGroup && (
           <div className="row">
@@ -259,6 +287,169 @@ export function Inspector(props: InspectorProps) {
         <button type="button" className="danger" onClick={props.onRequestDelete}>Delete {node.kind}…</button>
       </section>
     </aside>
+  );
+}
+
+const ASK_CHIPS = ['Wire this to: ', "Don't recreate existing — connect to: ", 'Split this into smaller tasks: ', 'Change criteria: '];
+
+/**
+ * Ask-the-agent box (ADR-033): the selected node is already the context — type the
+ * change, send, and it becomes an agent-request file. The agent changes the GRAPH
+ * (a proposal) first; nothing is implemented until the human accepts that proposal.
+ */
+function AskAgentBox({ node, draft, status, onSend }: { node: GraphNode; draft: Project; status?: NodeStatus; onSend: (nodeId: string, text: string) => Promise<string> }) {
+  const [instruction, setInstruction] = useState('');
+  const [sendState, setSendState] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <section className="insp-section" aria-label="Ask the agent about this node">
+      <h3>Ask the agent about this node</h3>
+      <p className="muted">
+        “{node.title}” ({node.id}) is already picked as context. Write the change you want — the agent updates the graph first and implements nothing until
+        you accept its proposal.
+      </p>
+      <div className="row">
+        {ASK_CHIPS.map((chip) => (
+          <button key={chip} type="button" onClick={() => setInstruction((v) => (v.endsWith(chip) ? v : v + chip))}>
+            {chip.trim()}
+          </button>
+        ))}
+      </div>
+      <Field label="Your instruction for the agent">
+        <textarea
+          id="agent-instruction"
+          rows={3}
+          placeholder="e.g. Wire this to Backup settings; do not recreate a second dashboard, just connect them."
+          value={instruction}
+          onChange={(e) => setInstruction(e.target.value)}
+        />
+      </Field>
+      <div className="row">
+        <button
+          type="button"
+          className="primary"
+          disabled={busy || !instruction.trim()}
+          onClick={async () => {
+            setBusy(true);
+            const msg = await onSend(node.id, formatAgentRequest(draft, node.id, instruction, status));
+            setSendState(msg);
+            setInstruction('');
+            setBusy(false);
+          }}
+        >
+          Send to agent
+        </button>
+        {sendState && (
+          <span className="muted" role="status">
+            {sendState}
+          </span>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function proposedDescendantCount(p: Project, rootId: string): number {
+  const contains = new Map<string, string[]>();
+  for (const e of p.edges) if (e.type === 'contains') contains.set(e.source, [...(contains.get(e.source) ?? []), e.target]);
+  const seen = new Set<string>();
+  const visit = (id: string) => {
+    for (const c of contains.get(id) ?? []) {
+      if (seen.has(c)) continue;
+      seen.add(c);
+      visit(c);
+    }
+  };
+  visit(rootId);
+  return p.nodes.filter((n) => seen.has(n.id) && n.kind !== 'group' && n.scope === 'proposed').length;
+}
+
+/** Lite SVG map of a group's direct children (ADR-030): accurate contents/status, schematic positions. */
+function GroupPreview({
+  node,
+  draft,
+  statuses,
+  onApproveGroup,
+}: {
+  node: GraphNode;
+  draft: Project;
+  statuses?: ReadonlyMap<string, NodeStatus>;
+  onApproveGroup?: (groupId: string) => void;
+}) {
+  const children = draft.edges
+    .filter((e) => e.type === 'contains' && e.source === node.id)
+    .map((e) => draft.nodes.find((n) => n.id === e.target))
+    .filter((n): n is GraphNode => !!n);
+  if (children.length === 0) {
+    return (
+      <section className="insp-section" data-testid="group-preview">
+        <h3>Group at a glance</h3>
+        <p className="muted">Empty group — no children yet.</p>
+      </section>
+    );
+  }
+  const inputs = children.map((ch) => {
+    const st = statuses?.get(ch.id);
+    const display = st?.display ?? 'planned';
+    const detail =
+      ch.kind === 'group'
+        ? st?.counts
+          ? `${st.counts.approvedVerified}/${st.counts.approvedTotal} verified`
+          : 'group'
+        : `${ch.criteria.length} criteria · ${ch.scope}`;
+    return { id: ch.id, title: ch.title, kind: ch.kind, display, detail };
+  });
+  const layout = layoutPreviewTiles(inputs);
+  const links = previewLinks(layout.tiles, draft.edges);
+  return (
+    <section className="insp-section" data-testid="group-preview">
+      <h3>Group at a glance</h3>
+      <p className="muted">Direct children with live status; amber dashed = depends on, purple dotted = related. Schematic positions — use the graph for the spatial view.</p>
+      {onApproveGroup && (
+        <p>
+          <button type="button" disabled={proposedDescendantCount(draft, node.id) === 0} onClick={() => onApproveGroup(node.id)}>
+            Approve this group's proposed nodes{proposedDescendantCount(draft, node.id) > 0 ? ` (${proposedDescendantCount(draft, node.id)})` : ''}
+          </button>{' '}
+          <span className="muted">— pick this option by approving its group.</span>
+        </p>
+      )}
+      <svg viewBox={`0 0 ${layout.width} ${layout.height}`} width="100%" role="img" aria-label={`Lite map of group ${node.title}: ${children.length} direct children`}>
+        <defs>
+          <marker id="pg-arrow-dep" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 z" fill="#b45309" />
+          </marker>
+          <marker id="pg-arrow-rel" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 z" fill="#7c3aed" />
+          </marker>
+        </defs>
+        {links.map((l) => (
+          <path
+            key={l.id}
+            d={`M ${l.x1} ${l.y1} C ${l.x1} ${l.y1 + 18}, ${l.x2} ${l.y2 - 18}, ${l.x2} ${l.y2}`}
+            fill="none"
+            stroke={l.type === 'depends_on' ? '#b45309' : '#7c3aed'}
+            strokeWidth="1.5"
+            strokeDasharray={l.type === 'depends_on' ? '6 4' : '2 4'}
+            markerEnd={`url(#pg-arrow-${l.type === 'depends_on' ? 'dep' : 'rel'})`}
+          />
+        ))}
+        {layout.tiles.map((t) => {
+          const c = STATUS_TILE_COLORS[t.display];
+          return (
+            <g key={t.id}>
+              <rect x={t.x} y={t.y} width={t.width} height={t.height} rx="6" fill={c.fill} stroke={c.stroke} strokeWidth="1.5" />
+              <rect x={t.x} y={t.y} width="6" height={t.height} fill={c.stroke} />
+              <text x={t.x + 12} y={t.y + 19} fontSize="12" fontWeight="600" fill="#0f172a">
+                {truncateLabel(t.title)}
+              </text>
+              <text x={t.x + 12} y={t.y + 36} fontSize="10" fill="#475569">
+                {truncateLabel(`${t.detail} · ${STATUS_LABEL[t.display]}`, 34)}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </section>
   );
 }
 
@@ -370,7 +561,7 @@ function EvidenceForm({ node, draft, base, onProject }: InspectorProps) {
   const [summary, setSummary] = useState('');
   const [artifact, setArtifact] = useState('');
   const [recordedAt, setRecordedAt] = useState(nowUtc());
-  const [recordedBy, setRecordedBy] = useState('');
+  const [recordedBy, setRecordedBy] = useState(() => getRememberedName());
   const [issues, setIssues] = useState<Issue[]>([]);
   if (node.criteria.length === 0) return <p className="muted">Add and apply acceptance criteria before recording evidence.</p>;
   return (
@@ -381,6 +572,7 @@ function EvidenceForm({ node, draft, base, onProject }: InspectorProps) {
         const r = addEvidence(base, draft, node.id, { criterionIds: crit, result, method, summary, artifact, recordedAt, recordedBy });
         if (!r.ok) setIssues(r.issues);
         else {
+          rememberName(recordedBy);
           setIssues([]);
           setSummary('');
           setArtifact('');
@@ -414,7 +606,7 @@ function EvidenceForm({ node, draft, base, onProject }: InspectorProps) {
         </Field>
       </div>
       <Field label="Summary: procedure or command, expected result, actual result, environment">
-        <textarea rows={3} value={summary} onChange={(e) => setSummary(e.target.value)} />
+        <textarea rows={3} placeholder="e.g. Ran npm test — expected all pass; actual: 12/12 passed on commit abc1234 (Arch Linux)" value={summary} onChange={(e) => setSummary(e.target.value)} />
       </Field>
       <Field label="Artifact path (optional, relative; never opened)"><input value={artifact} onChange={(e) => setArtifact(e.target.value)} /></Field>
       <div className="row">
@@ -430,7 +622,7 @@ function EvidenceForm({ node, draft, base, onProject }: InspectorProps) {
 
 function ReviewForm({ node, draft, base, status, onProject }: InspectorProps) {
   const [decision, setDecision] = useState<'verify' | 'reject'>('verify');
-  const [reviewedBy, setReviewedBy] = useState('');
+  const [reviewedBy, setReviewedBy] = useState(() => getRememberedName());
   const [notes, setNotes] = useState('');
   const [inspected, setInspected] = useState(false);
   const [issues, setIssues] = useState<Issue[]>([]);
@@ -444,6 +636,7 @@ function ReviewForm({ node, draft, base, status, onProject }: InspectorProps) {
         const r = addReview(base, draft, node.id, { decision, reviewedBy, notes, inspected, reviewedAt: nowUtc() });
         if (!r.ok) setIssues(r.issues);
         else {
+          rememberName(reviewedBy);
           setIssues([]);
           setNotes('');
           setInspected(false);

@@ -11,6 +11,8 @@ A fifth, optional fact comes from repository discovery (ADR-016): **implementati
 
 Never collapse these into a writable `done` boolean. `verified` is a derived display state. The user can enter results and human reviews manually; the app does not run tests or grant authentication-backed approval.
 
+**Light strictness (ADR-027, owner request 2026-12-11).** Strictness that protects truth stays exactly as strict: the predicate below, the draft/apply transaction, immutable evidence/reviews, and no autosave are unchanged. Presentation gets lighter so the strictness is *understandable*, not bypassable: the inspector leads with one plain sentence (“Why not verified yet: …”), Review offers Apply & download in one click, and person-name fields are prefilled with the last name used in this browser (always editable; prefill is not authentication, and the recorded name is whatever the field shows at apply time). A green status disappearing after a criteria/source change is staleness working as designed — the “why” line must make that readable instead of feeling like data loss.
+
 ## Apply is not scope approval
 
 All editing first changes a draft. A human reviews a semantic diff and presses Apply with their name and a reason. This accepts the document edit. A node still marked `proposed` remains a proposal; implementation is authorized only when its scope is explicitly changed to `approved` by the owner or authorized reviewer.

@@ -9,6 +9,8 @@ export interface AppState {
   draft: ProjectDocument | null;
   markReviewed: ReadonlySet<string>;
   exportState: ExportState;
+  /** True while the open document came from this file's embedded snapshot (ADR-027). */
+  embedded: boolean;
   /** increments whenever a different document is loaded, to reset view state */
   loadCounter: number;
   selectedId: string | null;
@@ -20,13 +22,14 @@ export const initialState: AppState = {
   draft: null,
   markReviewed: new Set(),
   exportState: 'from-file',
+  embedded: false,
   loadCounter: 0,
   selectedId: null,
   notice: null,
 };
 
 export type Action =
-  | { type: 'load'; doc: ProjectDocument; exportState: ExportState; notice?: string }
+  | { type: 'load'; doc: ProjectDocument; exportState: ExportState; notice?: string; embedded?: boolean }
   | { type: 'load-with-draft'; base: ProjectDocument; draft: ProjectDocument; exportState: ExportState; notice?: string }
   | { type: 'set-draft'; draft: ProjectDocument }
   | { type: 'set-project'; project: Project }
@@ -42,9 +45,9 @@ export type Action =
 export function reducer(s: AppState, a: Action): AppState {
   switch (a.type) {
     case 'load':
-      return { ...s, base: a.doc, draft: a.doc, markReviewed: new Set(), exportState: a.exportState, loadCounter: s.loadCounter + 1, selectedId: null, notice: a.notice ?? null };
+      return { ...s, base: a.doc, draft: a.doc, markReviewed: new Set(), exportState: a.exportState, embedded: a.embedded ?? false, loadCounter: s.loadCounter + 1, selectedId: null, notice: a.notice ?? null };
     case 'load-with-draft':
-      return { ...s, base: a.base, draft: a.draft, markReviewed: new Set(), exportState: a.exportState, loadCounter: s.loadCounter + 1, selectedId: null, notice: a.notice ?? null };
+      return { ...s, base: a.base, draft: a.draft, markReviewed: new Set(), exportState: a.exportState, embedded: false, loadCounter: s.loadCounter + 1, selectedId: null, notice: a.notice ?? null };
     case 'set-draft':
       return { ...s, draft: a.draft };
     case 'set-project':

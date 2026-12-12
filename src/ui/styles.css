@@ -61,6 +61,10 @@ textarea { width: 100%; resize: vertical; }
 .state-pill.unexported { background: var(--failed-bg); color: var(--failed); }
 .state-pill.requested { background: var(--progress-bg); color: var(--progress); }
 .notice { background: var(--progress-bg); padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; }
+.embedded-banner { background: var(--proposed-bg); border-bottom: 1px solid var(--proposed); padding: 6px 12px; font-size: 13px; }
+.pending-banner { background: var(--amber-bg); border-bottom: 1px solid var(--amber); padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 600; }
+.activity-panel { background: var(--progress-bg); border-bottom: 1px solid var(--progress); padding: 6px 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+.activity-touched code { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; margin-right: 4px; }
 .load-error, .issues { background: var(--failed-bg); color: #7f1d1d; padding: 8px 12px; border-radius: 4px; margin: 6px 0; }
 .issues ul { margin: 4px 0 0 18px; padding: 0; }
 .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 12px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
@@ -79,6 +83,7 @@ textarea { width: 100%; resize: vertical; }
 .insp-section { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 10px; }
 .insp-section h3 { font-size: 14px; margin: 6px 0; }
 .reasons { margin: 6px 0; padding-left: 18px; font-size: 13px; }
+.why { background: var(--amber-bg); border-radius: 4px; padding: 6px 8px; margin: 6px 0; font-size: 13px; }
 .field { display: flex; flex-direction: column; gap: 2px; margin: 4px 0; flex: 1; min-width: 100px; }
 .field-label { font-size: 12px; font-weight: 600; }
 .field-hint { font-size: 12px; color: var(--muted); }
@@ -116,6 +121,10 @@ table.node-list tr.selected { background: var(--progress-bg); }
 .pg-node { width: 210px; padding: 8px 10px; border-radius: 8px; border-width: 2px; border-style: solid; font-size: 12px; background-clip: padding-box; }
 .pg-node.kind-group { width: 240px; border-width: 3px; }
 .pg-node.uncertain { border-style: dashed; }
+/* Proposed = waiting for a human scope decision: greyed + dotted so it reads at a
+   glance, distinct from uncertain (dashed) and from any status colour (ADR-028). */
+.pg-node.scope-proposed { border-style: dotted; background: #f1f5f9; color: #475569; }
+.approve-list { max-height: 40vh; overflow-y: auto; }
 .pg-node.selected { box-shadow: 0 0 0 3px var(--focus); }
 .pg-node-kind { text-transform: uppercase; font-size: 10px; letter-spacing: 0.04em; opacity: 0.85; }
 .pg-node-title { font-weight: 700; font-size: 14px; margin: 2px 0; color: var(--ink); overflow-wrap: anywhere; }
@@ -145,3 +154,4 @@ textarea.fallback { font-family: ui-monospace, Menlo, Consolas, monospace; font-
 
 .start-screen { max-width: 720px; margin: 60px auto; padding: 0 16px; }
 .start-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+.drop-hint { border: 2px dashed var(--line); border-radius: 8px; padding: 10px 12px; color: var(--muted); max-width: 640px; }

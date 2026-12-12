@@ -4,19 +4,82 @@
 
 ProjectGraph keeps requirements, feature relationships, verification records, and handoffs in portable Markdown, and gives you an offline graph editor (`projectgraph.html`) to review and change them. It works for new projects and for **existing repositories** adopted through the ProjectGraph skill and the coding agent you already use.
 
-> **Current status: release candidate 1 (0.1.0-rc.1), not published.**
-> Automated checks passed on Windows 11 + Microsoft Edge 157 (historical) and on Arch Linux + native Firefox 161: typecheck, 78 unit tests, the single-file build, and 8 Playwright journeys per browser engine. On Arch Linux the release HTML was also driven through the installed Firefox via WebDriver from a `file://` path containing spaces and non-ASCII characters: create → two nodes → drag → review/apply → download → fresh-session reimport (byte-identical), plus proposal review and handoff/continuation/decision downloads.
-> macOS + Safari is **untested**. A physical network-disconnection test and a human review of an adoption proposal have **not** been performed yet ([docs/MANUAL_TESTS.md](docs/MANUAL_TESTS.md)). Verification records: [Windows RC1](docs/RC1_VERIFICATION.md) and [Arch Linux](docs/VERIFICATION-2026-11-30-linux.md). (`docs/` links refer to the source repository, not the release zip.)
+<div align="center">
+  <img src="docs/images/agent-projectgraph-loop.svg" alt="Loop diagram: you send a request, the coding agent brainstorms options in ProjectGraph, you approve scope, the agent implements approved work with live activity, and evidence returns for your review" width="960">
+</div>
 
-## How it is meant to work
+> **Current status: release candidate 1 (0.1.0-rc.1) with unreleased ADR-027…035 improvements, not published.**
+> Automated checks on Arch Linux + Chromium: typecheck, 101 unit tests, 23 Playwright journeys against the built file via `file://`, plus the single-file build and offline/license checks. Historical RC1 verification on Windows 11 + Edge and native Firefox 161 remains recorded in [docs/RC1_VERIFICATION.md](docs/RC1_VERIFICATION.md) and [docs/VERIFICATION-2026-11-30-linux.md](docs/VERIFICATION-2026-11-30-linux.md).
+> macOS + Safari is **untested**; the physical network-disconnection test (M1) has **not** been performed and the human adoption review (M2) is only partial ([docs/MANUAL_TESTS.md](docs/MANUAL_TESTS.md)). (`docs/` links refer to the source repository, not the release zip.)
 
-1. Open `projectgraph.html` in a desktop browser. No server, account, or network is needed.
-2. Create a project, import `.projectgraph/PROJECT.md`, or **Review proposal** to adopt an existing repository.
-3. Add groups, features and tasks; connect `contains`, `depends_on`, and `related` relations; move nodes; record criteria.
-4. Every edit is a draft. **Review changes** shows a semantic old/new diff; you apply it with your name and a reason.
-5. **Download PROJECT.md** and put it back in `.projectgraph/` yourself. The editor never writes into your project folder and does not autosave in the browser.
+## What it is — and what it is not
 
-Green means **Verified — human reviewed**: current evidence for every criterion at the recorded `sourceRef`, a human review citing that evidence, workflow `needs_review`, approved scope, and verified prerequisites. ProjectGraph never runs your tests or reads your code. Discovery metadata such as "implementation: present" never turns anything green.
+| ProjectGraph **is** | ProjectGraph **is not** |
+|---|---|
+| A human-gated blueprint: brainstorm options **in the graph**, approve scope, then let the agent build | A task board that auto-marks work done |
+| Portable Markdown memory (`.projectgraph/`) that outlives any agent, session, or model | A database, server, account system, or chat product |
+| A truth ledger: **Verified** means evidence + your review, never "code exists" | A test runner — it never executes your code or tests |
+| A side-by-side window while the agent works: live activity, touched files, drift warnings | An enforced lock — it surfaces drift honestly, it cannot police your filesystem |
+
+**Green means Verified — human reviewed:** current passing evidence for every criterion at the recorded `sourceRef`, a human review citing that evidence, workflow `needs_review`, approved scope, and verified prerequisites. Discovery metadata such as "implementation: present" never turns anything green.
+
+## Screenshots
+
+The sample project through the real editor (no mockups — these are captures of the shipped UI):
+
+<img src="docs/images/workspace.png" alt="Sample project graph: Settings group with Login, Logout, Backup settings, and a greyed dotted Proposed node; the agent activity bar shows the agent implementing Login and the files it touched" width="100%">
+
+*Live agent activity on top (“implementing Login — touched `src/auth/login.ts`”), graph below. Proposed nodes are greyed/dotted while awaiting your approval; groups derive their status from their children and can never hide missing work.*
+
+<img src="docs/images/screen-preview.png" alt="Interactive screen preview dialog showing a sample settings screen with Login, Logout, Change directory, and Backup tabs, panels, an input, and buttons, each with a live status dot" width="100%">
+
+*Screens can be previewed before they exist: agent-authored lite mocks (tabs/panels/buttons mapped to feature nodes) render as clickable SVG. Click a part to pick its node, then steer it via Ask-the-agent — with live status dots during implementation.*
+
+<img src="docs/images/proposal-review.png" alt="Proposal review dialog in the waiting tray: Proposal 1 of 2 flags a title change to approved scope as a conflict, showing current and proposed values side by side, with Add selected to draft, Reject proposal, and Later — keep waiting actions" width="100%">
+
+*Agents propose; you dispose. Each proposal item is selectable, conflicts (changes to approved work, scope promotions, omissions, duplicates) are pre-flagged, and nothing applies until Review & Apply.*
+
+<img src="docs/images/waiting-tray.png" alt="Workspace with an amber waiting banner: 2 proposals waiting for your review, with a Review next proposal button, above the sample graph" width="100%">
+
+*Waiting needs no export: proposals are durable files in `proposals/`, the tray is the alarm. Reject is session-only (file untouched); Later keeps it waiting.*
+
+## How the loop works
+
+1. **You send a request** to your coding agent (`/projectgraph-brainstorm …`, or plain words).
+2. **The agent brainstorms in the graph first** — settling real forks as **Option A/B groups** with tradeoffs, draft criteria, dependencies, and open questions — and writes a proposal. No code yet.
+3. **You review and approve scope** in the editor (pick an option by approving its group; bulk-approve exists for adopted graphs). Approval is only for brainstorming/scope — and **graph-only until accepted**.
+4. **The agent implements approved scope** while ProjectGraph watches from the side: its live activity feed shows the current node, step, and touched files; the checker flags touched files outside approved `sourcePaths` as **drift**. Bug fixes and routine work inside approved scope need no new approval round.
+5. **Evidence returns for your review.** Only evidence + your human review turns a node green — agents can record evidence they actually produced, never reviews or approvals.
+
+## Quick start (fastest path)
+
+Ask your coding agent to make an *openable copy*, then double-click the one visible file it creates in your project root — the project is already open:
+
+```sh
+node check-project.mjs --project .projectgraph/PROJECT.md   # catches duplicate IDs, missing sourcePaths, stale sourceRef/opener first
+node make-openable.mjs --project .projectgraph/PROJECT.md --out projectgraph-open.html
+```
+
+(`check-project.mjs` and `make-openable.mjs` sit beside the skill and in `scripts/`. The generator embeds the current PROJECT.md — plus an agent-activity snapshot when one exists — into a stock editor copy and stamps it with generation time/revision/sourceRef. The copy is a snapshot: regenerate after PROJECT.md changes; it is never the authority.)
+
+Or open the stock editor yourself: drag and drop your project folder (or its `.projectgraph` folder), a `PROJECT.md`, or proposal files onto the page — or use **Open a project folder…** — and the editor finds the right file itself. In Firefox, dragging the folder is the reliable path (its folder chooser greys out *Upload* unless the folder row itself is selected); a single explicitly opened `.md` is judged by validation, not filename. When a folder is opened with the directory picker (Chromium/Edge), the editor also watches `proposals/` and trays new arrivals automatically.
+
+Editor essentials:
+
+- **Drafts, always:** every edit is a draft until **Review changes** → name + reason → **Apply** (or **Apply & download** in one click — after approval or bulk approval, Review opens by itself). The header pill alarms until you Download; closing a tab with unexported work warns first.
+- **Click a node → ask the agent:** the inspector's Ask-the-agent box (quick chips: “Wire this to:”, “Don't recreate existing — connect to:”) saves an agent-request file the agent picks up on its next check and answers *graph-first*. Ctrl+C / Copy node for chat remains the fallback.
+- **Screens…** previews agent-authored screen mocks (see screenshot); clicking a group shows its lite child map in the inspector.
+
+## Commands for your agent
+
+Install the skill where your harness discovers it — OpenCode: `<project>/.opencode/skills/projectgraph/` or `~/.config/opencode/skills/projectgraph/`; Claude Code: the analogous `.claude/skills/projectgraph/` — optionally with the bundled `commands/` copied to `.opencode/commands/` (or `.claude/commands/`). The same names work as plain phrases without installation:
+
+| Command | When | What happens |
+|---|---|---|
+| `/projectgraph-adopt` | Existing repo, no blueprint yet | Read-only scan → proposed blueprint + continuation for your review |
+| `/projectgraph-brainstorm` | New idea / major feature | Options settled in the graph first; implementation only after you approve scope |
+| `/projectgraph-check` | Already adopted | Checker report + refreshed opener, read-only |
+| `/projectgraph-continue` | Resuming work | Load blueprint + handoff, verify against the tree, process agent-requests, then bounded approved work with live activity updates |
 
 ## Project memory
 
@@ -27,7 +90,7 @@ your-project/
     CONTINUATION.md     # architecture, findings, uncertainties, continuation rules
     HANDOFF.md          # latest activity, blockers, next action
     DECISIONS.md        # approved decisions (append-only)
-    proposals/          # agent-written candidates awaiting your review
+    proposals/          # agent-written candidates awaiting your review (+ agent-requests/, agent-activity.md)
     handoffs/           # archived earlier handoffs
 ```
 
@@ -47,6 +110,14 @@ You review the proposal in the editor item by item. Conflicts (changes to approv
 
 Requirements: Node.js 20, 22 or ≥ 24 and npm (required by Vitest 4 and Playwright 1.65). Tested with Node.js 24.16.0 and npm 11.13.0 on Windows 11, and Node.js 26.13.1 and npm 12.2.3 on Arch Linux; other versions untested. `package-lock.json` pins the dependency tree and `.gitattributes` pins LF line endings, so a fresh clone builds a byte-identical `projectgraph.html`.
 
+**Fast setup (human or coding agent — one command, any working directory):**
+
+```sh
+node scripts/setup.mjs          # npm ci + build; add --e2e to also download Playwright Chromium
+```
+
+`setup.mjs` probes whether the filesystem can create the symlinks npm needs (NTFS mounts such as `/mnt/win` cannot, and a `node_modules` created on another OS breaks the same way). Where symlinks are impossible it builds in a temp copy on a native filesystem and copies the single-file `dist/projectgraph.html` back — so the agent prepares the editor itself instead of asking you to run npm commands in the right folder. End users opening the HTML need none of this.
+
 ```sh
 npm ci                      # install exactly the locked dependencies
 npm run check               # typecheck + unit tests + build → dist/projectgraph.html (+ offline/license checks)
@@ -62,7 +133,7 @@ On Windows PowerShell set the variable with `$env:PG_BROWSERS='msedge'; npm run 
 
 ## Limitations (by design in v0.1)
 
-No AI chat, accounts, MCP, CLI, server, file watching, autosave, merge of concurrent edits, auto-layout, animation, or mobile layout. `sourceRef` is updated manually. Review identities are recorded names, not authenticated. Supported bound: 200 nodes, 400 relations, 2 MiB per file.
+No AI chat, accounts, MCP, CLI, or server — the agent bridge is files (proposals, agent-requests, activity) plus your existing agent chat. No merge of concurrent edits, auto-layout, animation in the editor, or mobile layout. The only filesystem watching is `proposals/` polling when a folder was opened with the directory picker (Chromium/Edge); opener copies are snapshots and say so. `sourceRef` is updated manually. Review identities are recorded names, not authenticated. An openable copy goes stale when PROJECT.md changes on disk — regenerate it rather than trusting it. Supported bound: 200 nodes, 400 relations, 2 MiB per file.
 
 ## Contributing and licensing
 
