@@ -39,6 +39,10 @@ The sample project through the real editor (no mockups — these are captures of
 
 *Agents propose; you dispose. Each proposal item is selectable, conflicts (changes to approved work, scope promotions, omissions, duplicates) are pre-flagged, and nothing applies until Review & Apply.*
 
+<img src="docs/images/options.png" alt="Choose an option dialog over the live-monitoring proposal graph: Option A tab ticked with an I like this option checkbox, a notes field reading I like the phone snapshot part, and Approve ticked options (1) and Approve all buttons; an amber banner above reads 2 options to choose" width="100%">
+
+*Picking is made for humans: tick the option you like, add a note (“start with Settings first” goes in the very next step), one-click approve — or Approve all to add every option. Your note is saved into the graph with the approval.*
+
 <img src="docs/images/waiting-tray.png" alt="Workspace with an amber waiting banner: 2 proposals waiting for your review, with a Review next proposal button, above the sample graph" width="100%">
 
 *Waiting needs no export: proposals are durable files in `proposals/`, the tray is the alarm. Reject is session-only (file untouched); Later keeps it waiting.*
