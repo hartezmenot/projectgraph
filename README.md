@@ -8,7 +8,7 @@ ProjectGraph keeps requirements, feature relationships, verification records, an
   <img src="docs/images/agent-projectgraph-loop.svg" alt="Loop diagram: you send a request, the coding agent brainstorms options in ProjectGraph, you approve scope, the agent implements approved work with live activity, and evidence returns for your review" width="960">
 </div>
 
-> **Current status: release candidate 1 (0.1.0-rc.1) with unreleased ADR-027…035 improvements, not published.**
+> **Current status: source repository public at [github.com/hartezmenot/projectgraph](https://github.com/hartezmenot/projectgraph); release candidate 1 code plus ADR-027…035 improvements — no GitHub Release/tag yet.**
 > Automated checks on Arch Linux + Chromium: typecheck, 101 unit tests, 23 Playwright journeys against the built file via `file://`, plus the single-file build and offline/license checks. Historical RC1 verification on Windows 11 + Edge and native Firefox 161 remains recorded in [docs/RC1_VERIFICATION.md](docs/RC1_VERIFICATION.md) and [docs/VERIFICATION-2026-11-30-linux.md](docs/VERIFICATION-2026-11-30-linux.md).
 > macOS + Safari is **untested**; the physical network-disconnection test (M1) has **not** been performed and the human adoption review (M2) is only partial ([docs/MANUAL_TESTS.md](docs/MANUAL_TESTS.md)). (`docs/` links refer to the source repository, not the release zip.)
 
